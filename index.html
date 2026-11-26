@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Launch Helper</title>
+<meta name="description" content="Get your app through Google Play closed testing and production access — honestly. Tracker, readiness checklist, answer drafts, privacy policy generator.">
+<style>
+:root {
+  --bg: #f6f5f2; --surface: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e2e0da;
+  --accent: #0b7a53; --accent-ink: #ffffff; --warn: #a15c00; --warn-bg: #fff4e0;
+  --bad: #b42318; --ok-bg: #e7f5ee; --radius: 10px;
+  font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151513; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a09e97; --line: #34332f;
+    --accent: #3fbf8a; --accent-ink: #0d1f17; --warn: #f0b35a; --warn-bg: #3a2c14; --bad: #ff8a80; --ok-bg: #16301f; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; font-size: 16px; }
+header, main, footer { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 40px; padding-bottom: 8px; }
+h1 { font-size: 1.9rem; margin: 0 0 6px; letter-spacing: -0.01em; }
+header p { color: var(--muted); margin: 0; max-width: 60ch; }
+nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 24px auto 0; max-width: 860px; padding: 0 16px; position: sticky; top: 0; background: var(--bg); padding-top: 8px; padding-bottom: 8px; z-index: 2; }
+nav button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; font: inherit; font-size: 0.92rem; }
+nav button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+section { display: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin: 12px 0 24px; }
+section.active { display: block; }
+h2 { margin: 0 0 4px; font-size: 1.3rem; }
+h3 { margin: 22px 0 8px; font-size: 1.02rem; }
+.lead { color: var(--muted); margin: 0 0 18px; }
+label { display: block; font-weight: 600; font-size: 0.92rem; margin: 14px 0 4px; }
+label.inline { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 6px 0; }
+input[type=text], input[type=email], input[type=url], input[type=date], input[type=number], select, textarea {
+  width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+textarea { min-height: 70px; resize: vertical; }
+input[type=checkbox] { margin-top: 4px; accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+.btn { display: inline-block; border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 9px 16px; font: inherit; font-weight: 600; cursor: pointer; margin-top: 14px; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.verdict { border-radius: 8px; padding: 12px 14px; margin-top: 16px; }
+.verdict.ok { background: var(--ok-bg); }
+.verdict.warn { background: var(--warn-bg); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+@media (max-width: 600px) { .stats { grid-template-columns: 1fr; } }
+.stat { border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.stat b { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 0.88rem; }
+.bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.93rem; }
+th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 7px 6px; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+td button { border: 0; background: none; color: var(--bad); cursor: pointer; font: inherit; }
+.group { margin-top: 18px; }
+.group h3 { display: flex; justify-content: space-between; }
+.group h3 small { color: var(--muted); font-weight: 400; }
+.hint { color: var(--muted); font-size: 0.86rem; display: block; }
+pre.out { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px; font: 0.9rem/1.5 ui-monospace, Menlo, monospace; max-height: 520px; overflow: auto; }
+.empty { color: var(--muted); font-style: italic; }
+footer { color: var(--muted); font-size: 0.85rem; padding-bottom: 40px; }
+footer button { font: inherit; }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Play Launch Helper</h1>
+  <p>Get your app through Google Play closed testing and production access the honest way: track the test, prove real engagement, and fix what reviewers check. Everything stays in your browser.</p>
+</header>
+
+<nav role="tablist">
+  <button role="tab" data-tab="eligibility">1. Does it apply?</button>
+  <button role="tab" data-tab="tracker">2. Test tracker</button>
+  <button role="tab" data-tab="checklist">3. Readiness</button>
+  <button role="tab" data-tab="answers">4. Application draft</button>
+  <button role="tab" data-tab="privacy">5. Privacy policy</button>
+</nav>
+
+<main>
+<!-- 1 -->
+<section id="eligibility">
+  <h2>Does the 12-tester rule apply to you?</h2>
+  <p class="lead">Google requires a closed test before production for personal developer accounts created after 13 Nov 2023.</p>
+  <div class="row">
+    <div><label for="accType">Account type</label>
+      <select id="accType" data-k="accType">
+        <option value="">Choose…</option>
+        <option value="personal">Personal</option>
+        <option value="org">Organization</option>
+      </select></div>
+    <div><label for="accCreated">Account created on</label>
+      <input type="date" id="accCreated" data-k="accCreated"></div>
+  </div>
+  <div id="eligVerdict"></div>
+</section>
+
+<!-- 2 -->
+<section id="tracker">
+  <h2>Closed test tracker</h2>
+  <p class="lead">At least <span class="f-testers"></span> testers must stay opted in for <span class="f-days"></span> days in a row. Log what testers actually report — that is your evidence for the application.</p>
+  <div class="row">
+    <div><label for="testStart">Date the 12th tester opted in</label>
+      <input type="date" id="testStart" data-k="testStart">
+      <span class="hint">The 14 days count only while you have at least 12 opted-in testers. Pausing or halting the track can restart the clock.</span></div>
+    <div><label for="testerCount">Opted-in testers now</label>
+      <input type="number" id="testerCount" min="0" data-k="testerCount">
+      <span class="hint">Play Console → Testing → Closed testing → Testers. Keep a margin: aim for 15+.</span></div>
+  </div>
+  <div class="stats" id="trackStats"></div>
+
+  <h3>Feedback log</h3>
+  <div class="row">
+    <div><label for="fbDate">Date</label><input type="date" id="fbDate"></div>
+    <div><label for="fbWho">Tester (name or initials)</label><input type="text" id="fbWho"></div>
+  </div>
+  <label for="fbWhat">What they reported</label>
+  <textarea id="fbWhat" placeholder="e.g. Crash when rotating the screen on the settings page (Pixel 6, Android 15)"></textarea>
+  <label for="fbFix">What you changed (leave empty if not yet)</label>
+  <input type="text" id="fbFix" placeholder="e.g. Fixed in build 1.0.3 (versionCode 5)">
+  <button class="btn" id="fbAdd">Add to log</button>
+  <div id="fbTable"></div>
+</section>
+
+<!-- 3 -->
+<section id="checklist">
+  <h2>Production readiness checklist</h2>
+  <p class="lead">What reviewers commonly reject for. Facts last checked: <span class="f-checked"></span>.</p>
+  <div class="bar"><i id="ckBar" style="width:0%"></i></div>
+  <div id="ckGroups"></div>
+</section>
+
+<!-- 4 -->
+<section id="answers">
+  <h2>Production access application — draft</h2>
+  <p class="lead">Play Console asks about your closed test, your app, and its production readiness. This draft is assembled only from what you enter here and in your feedback log. Edit it, keep it true.</p>
+  <div class="row">
+    <div><label for="appName">App name</label><input type="text" id="appName" data-k="appName"></div>
+    <div><label for="audience">Who is it for?</label><input type="text" id="audience" data-k="audience" placeholder="e.g. Students preparing for driving exams in Poland"></div>
+  </div>
+  <label for="value">What does it do and why would people use it?</label>
+  <textarea id="value" data-k="value"></textarea>
+  <label for="recruit">How did you recruit testers?</label>
+  <textarea id="recruit" data-k="recruit" placeholder="e.g. Friends and colleagues, plus a mutual-testing group of indie developers on Reddit"></textarea>
+  <label for="howTested">What did you ask testers to do?</label>
+  <textarea id="howTested" data-k="howTested" placeholder="e.g. Use the app at least 3 times a week, complete one full lesson, report anything confusing via the feedback form"></textarea>
+  <label for="ready">Why is it ready for production now?</label>
+  <textarea id="ready" data-k="ready" placeholder="e.g. No crashes in the last 6 days according to Android vitals; all reported bugs fixed"></textarea>
+  <button class="btn" id="genAnswers">Build draft</button>
+  <div id="ansWarn"></div>
+  <pre class="out" id="ansOut" hidden></pre>
+  <button class="btn ghost" id="copyAns" hidden>Copy</button>
+</section>
+
+<!-- 5 -->
+<section id="privacy">
+  <h2>Privacy policy generator</h2>
+  <p class="lead">Every app needs a public privacy policy URL. This produces a plain HTML page you can host for free (GitHub Pages, Netlify, your site). It is a starting point, not legal advice — and it must match your Data safety form.</p>
+  <div class="row">
+    <div><label for="ppApp">App name</label><input type="text" id="ppApp" data-k="ppApp"></div>
+    <div><label for="ppDev">Developer / company name</label><input type="text" id="ppDev" data-k="ppDev"></div>
+  </div>
+  <div class="row">
+    <div><label for="ppEmail">Contact email</label><input type="email" id="ppEmail" data-k="ppEmail"></div>
+    <div><label for="ppDate">Effective date</label><input type="date" id="ppDate" data-k="ppDate"></div>
+  </div>
+  <h3>Data the app itself collects</h3>
+  <div id="ppData"></div>
+  <h3>Third-party SDKs in the app</h3>
+  <div id="ppSdks"></div>
+  <label class="inline"><input type="checkbox" data-k="ppKids"> The app targets children (under 13)</label>
+  <label class="inline"><input type="checkbox" data-k="ppDelete"> Users can delete their account/data from inside the app</label>
+  <button class="btn" id="genPolicy">Generate policy</button>
+  <pre class="out" id="ppOut" hidden></pre>
+  <button class="btn ghost" id="dlPolicy" hidden>Download privacy-policy.html</button>
+</section>
+</main>
+
+<footer>
+  <p>Not affiliated with Google. Requirements change — always confirm in Play Console and the
+  <a href="https://support.google.com/googleplay/android-developer/answer/14151465" target="_blank" rel="noopener">official help page</a>.
+  This tool never asks for your Play Console login and never provides testers for money.</p>
+  <p><button class="btn ghost" id="exportBtn">Export my data</button>
+     <button class="btn ghost" id="importBtn">Import</button>
+     <button class="btn ghost" id="resetBtn">Reset</button>
+     <input type="file" id="importFile" accept="application/json" hidden></p>
+</footer>
+
+<script>
+// Facts that change over time — update together with CHECKED.
+const FACTS = {
+  CHECKED: "2026-11-26",
+  RULE_FROM: "2023-11-13",   // personal accounts created after this date
+  TESTERS: 12,
+  DAYS: 14,
+  TARGET_API: 36,             // Android 16, required for new apps and updates from 2026-08-31
+  TARGET_API_NAME: "Android 16",
+};
+
+const CHECKLIST = [
+  ["Build & technical", [
+    ["api", `targetSdkVersion is ${FACTS.TARGET_API} (${FACTS.TARGET_API_NAME}) or higher`],
+    ["aab", "Release is an Android App Bundle (.aab), signed with Play App Signing"],
+    ["vcode", "versionCode is higher than any build already uploaded"],
+    ["crash", "No crashes or ANRs in Android vitals / pre-launch report for the latest build"],
+    ["debug", "No debug menus, test ads IDs, placeholder text or 'lorem ipsum' left"],
+    ["perm", "Only the permissions you really use; sensitive ones (SMS, Call log, location in background, All files access, Accessibility) have a declaration and a clear in-app reason"],
+  ]],
+  ["Policy forms in Play Console", [
+    ["datasafety", "Data safety form filled and matches what the app and its SDKs actually do"],
+    ["pp", "Privacy policy URL works, is public, not a PDF or editable doc, and names the app"],
+    ["rating", "Content rating questionnaire completed honestly"],
+    ["audience", "Target audience set; if kids are included, Families policy is followed"],
+    ["ads", "'Contains ads' declared correctly (AdMob, Unity Ads, etc. count)"],
+    ["access", "App access: test login provided if any part needs an account"],
+    ["deletion", "Account deletion: in-app path and a web link, if users can create accounts"],
+    ["gov", "News, health, finance or government-related apps: extra declarations done"],
+  ]],
+  ["Store listing", [
+    ["title", "Title ≤ 30 chars, no keyword stuffing, no 'best/#1/free' claims, no other brands"],
+    ["desc", "Short and full description describe the real app; no misleading claims"],
+    ["shots", "At least 2 real screenshots from the current build; feature graphic 1024×500"],
+    ["icon", "512×512 icon, not copied from another app or brand"],
+    ["contact", "Developer email is real and monitored"],
+  ]],
+  ["Closed test evidence", [
+    ["testers", `${FACTS.TESTERS}+ testers opted in for ${FACTS.DAYS} days without a gap`],
+    ["usage", "Testers actually opened and used the app during the test, not just installed it"],
+    ["feedback", "You collected feedback and shipped at least one update based on it"],
+    ["log", "Feedback log in this tool has dates, issues and fixes"],
+  ]],
+];
+
+const DATA_TYPES = [
+  ["email", "Email address"], ["name", "Name"], ["location", "Location"],
+  ["photos", "Photos / camera"], ["contacts", "Contacts"], ["purchases", "Purchase history"],
+  ["usercontent", "User-generated content (messages, notes, files)"], ["deviceid", "Device or advertising ID"],
+];
+const SDKS = [
+  ["admob", "Google AdMob", "https://policies.google.com/privacy"],
+  ["firebaseAnalytics", "Google Analytics for Firebase", "https://firebase.google.com/support/privacy"],
+  ["crashlytics", "Firebase Crashlytics", "https://firebase.google.com/support/privacy"],
+  ["unityAds", "Unity Ads", "https://unity.com/legal/privacy-policy"],
+  ["unityAnalytics", "Unity Analytics", "https://unity.com/legal/privacy-policy"],
+  ["playBilling", "Google Play Billing", "https://policies.google.com/privacy"],
+  ["facebook", "Meta (Facebook) SDK", "https://www.facebook.com/privacy/policy/"],
+];
+
+// ---------- state ----------
+const KEY = "play-launch-helper.v1";
+let state = { fields: {}, checks: {}, log: [], tab: "eligibility" };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) state = { ...state, ...s }; } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const DAY = 86400000;
+const parseDay = (v) => (v ? new Date(v + "T00:00:00") : null);
+const fmt = (d) => d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+
+document.querySelectorAll(".f-testers").forEach((e) => (e.textContent = FACTS.TESTERS));
+document.querySelectorAll(".f-days").forEach((e) => (e.textContent = FACTS.DAYS));
+document.querySelectorAll(".f-checked").forEach((e) => (e.textContent = FACTS.CHECKED));
+
+// ---------- tabs ----------
+function showTab(id) {
+  state.tab = id; save();
+  document.querySelectorAll("section").forEach((s) => s.classList.toggle("active", s.id === id));
+  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === id));
+}
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+// ---------- checklists built from data ----------
+$("#ckGroups").innerHTML = CHECKLIST.map(([title, items]) => `
+  <div class="group"><h3>${esc(title)} <small data-group="${esc(title)}"></small></h3>
+  ${items.map(([k, t]) => `<label class="inline"><input type="checkbox" data-ck="${k}"> <span>${esc(t)}</span></label>`).join("")}
+  </div>`).join("");
+$("#ppData").innerHTML = DATA_TYPES.map(([k, t]) => `<label class="inline"><input type="checkbox" data-k="pd_${k}"> ${esc(t)}</label>`).join("");
+$("#ppSdks").innerHTML = SDKS.map(([k, t]) => `<label class="inline"><input type="checkbox" data-k="sdk_${k}"> ${esc(t)}</label>`).join("");
+
+// ---------- bind persistent fields ----------
+document.querySelectorAll("[data-k]").forEach((el) => {
+  const k = el.dataset.k, v = state.fields[k];
+  if (el.type === "checkbox") el.checked = !!v; else if (v != null) el.value = v;
+  el.addEventListener("input", () => { state.fields[k] = el.type === "checkbox" ? el.checked : el.value; save(); render(); });
+});
+document.querySelectorAll("[data-ck]").forEach((el) => {
+  el.checked = !!state.checks[el.dataset.ck];
+  el.addEventListener("change", () => { state.checks[el.dataset.ck] = el.checked; save(); renderChecklist(); });
+});
+
+// ---------- 1. eligibility ----------
+function renderEligibility() {
+  const t = state.fields.accType, c = parseDay(state.fields.accCreated), out = $("#eligVerdict");
+  if (!t) { out.innerHTML = ""; return; }
+  if (t === "org") {
+    out.innerHTML = `<div class="verdict ok">Google documents the ${FACTS.TESTERS}-tester rule for personal accounts. Check your Play Console dashboard: if “Apply for production” is not required and Production is available, skip to the Readiness tab.</div>`;
+  } else if (!c) {
+    out.innerHTML = `<div class="verdict warn">Add the date your account was created (Play Console → Settings → Developer account).</div>`;
+  } else if (c > parseDay(FACTS.RULE_FROM)) {
+    out.innerHTML = `<div class="verdict warn"><b>Yes, it applies.</b> You need ${FACTS.TESTERS}+ testers opted in for ${FACTS.DAYS} days in a row, then an application for production access. Plan for about 3 weeks in total. Continue with the Test tracker.</div>`;
+  } else {
+    out.innerHTML = `<div class="verdict ok">Your account predates ${fmt(parseDay(FACTS.RULE_FROM))}, so the closed-test rule should not apply. Use the Readiness tab before you publish.</div>`;
+  }
+}
+
+// ---------- 2. tracker ----------
+function trackerInfo() {
+  const start = parseDay(state.fields.testStart), n = Number(state.fields.testerCount || 0);
+  if (!start) return null;
+  const elapsed = Math.max(0, Math.floor((today() - start) / DAY));
+  const applyOn = new Date(start.getTime() + FACTS.DAYS * DAY);
+  return { start, n, elapsed: Math.min(elapsed, FACTS.DAYS), applyOn, done: elapsed >= FACTS.DAYS };
+}
+function renderTracker() {
+  const i = trackerInfo(), n = Number(state.fields.testerCount || 0), box = $("#trackStats");
+  if (!i) { box.innerHTML = `<p class="empty">Add the start date to see your countdown.</p>`; }
+  else {
+    box.innerHTML = `
+      <div class="stat"><b>${i.elapsed} / ${FACTS.DAYS}</b><span>days with ${FACTS.TESTERS}+ testers</span>
+        <div class="bar"><i style="width:${(i.elapsed / FACTS.DAYS) * 100}%"></i></div></div>
+      <div class="stat"><b>${n}</b><span>${n >= FACTS.TESTERS ? "testers opted in" : `opted in — need ${FACTS.TESTERS - n} more`}</span></div>
+      <div class="stat"><b>${i.done ? "Now" : fmt(i.applyOn)}</b><span>earliest date to apply</span></div>`;
+    if (n > 0 && n < FACTS.TESTERS) box.insertAdjacentHTML("beforeend", `<div class="verdict warn" style="grid-column:1/-1">Below ${FACTS.TESTERS} testers the requirement is not met. Recruit more before you rely on this date.</div>`);
+  }
+  const log = state.log;
+  $("#fbTable").innerHTML = log.length ? `<table><thead><tr><th>Date</th><th>Tester</th><th>Reported</th><th>Change</th><th></th></tr></thead><tbody>
+    ${log.map((e, idx) => `<tr><td>${esc(e.date)}</td><td>${esc(e.who)}</td><td>${esc(e.what)}</td><td>${esc(e.fix) || "<span class='empty'>—</span>"}</td><td><button data-del="${idx}" aria-label="Delete">✕</button></td></tr>`).join("")}
+    </tbody></table>` : `<p class="empty">No feedback yet. Ask testers to send what confused them or broke — every entry here is evidence of real engagement.</p>`;
+  document.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => { state.log.splice(+b.dataset.del, 1); save(); render(); }));
+}
+$("#fbAdd").addEventListener("click", () => {
+  const t = today(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  const e = { date: $("#fbDate").value || iso, who: $("#fbWho").value.trim(), what: $("#fbWhat").value.trim(), fix: $("#fbFix").value.trim() };
+  if (!e.what) { $("#fbWhat").focus(); return; }
+  state.log.push(e); state.log.sort((a, b) => a.date.localeCompare(b.date)); save();
+  ["#fbWho", "#fbWhat", "#fbFix"].forEach((s) => ($(s).value = "")); render();
+});
+
+// ---------- 3. checklist ----------
+function renderChecklist() {
+  let total = 0, done = 0;
+  CHECKLIST.forEach(([title, items]) => {
+    const d = items.filter(([k]) => state.checks[k]).length; total += items.length; done += d;
+    document.querySelector(`[data-group="${CSS.escape(title)}"]`).textContent = `${d}/${items.length}`;
+  });
+  $("#ckBar").style.width = `${(done / total) * 100}%`;
+}
+
+// ---------- 4. answers ----------
+$("#genAnswers").addEventListener("click", () => {
+  const f = state.fields, i = trackerInfo(), log = state.log, fixed = log.filter((e) => e.fix);
+  const testers = new Set(log.map((e) => e.who).filter(Boolean));
+  const warn = [];
+  if (!i) warn.push("No test start date in the tracker.");
+  else if (!i.done) warn.push(`Your ${FACTS.DAYS} days are not over yet (earliest ${fmt(i.applyOn)}).`);
+  if (Number(f.testerCount || 0) < FACTS.TESTERS) warn.push(`Fewer than ${FACTS.TESTERS} opted-in testers.`);
+  if (log.length < 3) warn.push("Fewer than 3 feedback entries — reviewers look for real engagement.");
+  if (!fixed.length) warn.push("No changes recorded from feedback — ship at least one fix before applying.");
+  $("#ansWarn").innerHTML = warn.length ? `<div class="verdict warn"><b>Before you apply:</b><br>${warn.map(esc).join("<br>")}</div>` : `<div class="verdict ok">Tracker and log look complete.</div>`;
+  const blank = (v, hint) => (v && v.trim() ? v.trim() : `[${hint}]`);
+  const text = `ABOUT YOUR CLOSED TEST
+
+How testers were recruited:
+${blank(f.recruit, "describe how you found testers")}
+
+What testers were asked to do:
+${blank(f.howTested, "describe the tasks you gave testers")}
+
+Test period: ${i ? `${fmt(i.start)} – ${fmt(i.done ? i.applyOn : today())}` : "[dates]"}; ${f.testerCount || "[number]"} testers opted in.
+
+Feedback received (${log.length} ${log.length === 1 ? "report" : "reports"} from ${testers.size || "[n]"} ${testers.size === 1 ? "tester" : "testers"}):
+${log.length ? log.map((e) => `- ${e.date}${e.who ? ` (${e.who})` : ""}: ${e.what}`).join("\n") : "[add entries in the feedback log]"}
+
+Changes made based on feedback:
+${fixed.length ? fixed.map((e) => `- ${e.fix} — after: ${e.what}`).join("\n") : "[record what you changed]"}
+
+ABOUT YOUR APP
+
+${blank(f.appName, "app name")} is for ${blank(f.audience, "target audience")}.
+${blank(f.value, "what the app does and why people use it")}
+
+PRODUCTION READINESS
+
+${blank(f.ready, "why it is ready now: stability, fixes, what changed since the test started")}
+`;
+  $("#ansOut").textContent = text; $("#ansOut").hidden = false; $("#copyAns").hidden = false;
+});
+$("#copyAns").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("#ansOut").textContent); $("#copyAns").textContent = "Copied"; setTimeout(() => ($("#copyAns").textContent = "Copy"), 1500); } catch (e) {} });
+
+// ---------- 5. privacy policy ----------
+let policyHtml = "";
+$("#genPolicy").addEventListener("click", () => {
+  const f = state.fields;
+  const app = esc(f.ppApp || "[App name]"), dev = esc(f.ppDev || "[Developer]"), mail = esc(f.ppEmail || "[email]");
+  const date = f.ppDate ? fmt(parseDay(f.ppDate)) : fmt(today());
+  const data = DATA_TYPES.filter(([k]) => f["pd_" + k]).map(([, t]) => t);
+  const sdks = SDKS.filter(([k]) => f["sdk_" + k]);
+  policyHtml = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${app} — Privacy Policy</title>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;line-height:1.6;color:#222}</style></head>
+<body>
+<h1>${app} — Privacy Policy</h1>
+<p>Effective date: ${date}</p>
+<p>This policy explains how ${dev} ("we") handles information in the ${app} app for Android.</p>
+<h2>Information the app collects</h2>
+${data.length ? `<p>The app collects the following information, only to provide its features:</p><ul>${data.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : `<p>The app itself does not collect personal information.</p>`}
+<h2>Third-party services</h2>
+${sdks.length ? `<p>The app uses the following services, which may collect information as described in their own policies:</p><ul>${sdks.map(([, n, u]) => `<li><a href="${u}">${esc(n)}</a></li>`).join("")}</ul>` : `<p>The app does not use third-party services that collect personal information.</p>`}
+<h2>Sharing</h2>
+<p>We do not sell personal information. We share information only with the services listed above, or when required by law.</p>
+<h2>Retention and deletion</h2>
+<p>${f.ppDelete ? "You can delete your account and associated data from inside the app. You can also" : "You can"} request deletion of your data by emailing <a href="mailto:${mail}">${mail}</a>. We respond within 30 days.</p>
+${f.ppKids ? `<h2>Children</h2><p>The app is designed for children. We follow the Google Play Families Policy and only use services certified for use with children. We do not knowingly collect personal information from children beyond what is needed for the app to work.</p>` : `<h2>Children</h2><p>The app is not directed to children under 13, and we do not knowingly collect their personal information.</p>`}
+<h2>Changes</h2>
+<p>We may update this policy. The effective date above shows the latest version.</p>
+<h2>Contact</h2>
+<p><a href="mailto:${mail}">${mail}</a></p>
+</body></html>`;
+  $("#ppOut").textContent = policyHtml; $("#ppOut").hidden = false; $("#dlPolicy").hidden = false;
+});
+$("#dlPolicy").addEventListener("click", () => download("privacy-policy.html", policyHtml, "text/html"));
+
+// ---------- export / import / reset ----------
+function download(name, content, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("#exportBtn").addEventListener("click", () => download("play-launch-helper.json", JSON.stringify(state, null, 2), "application/json"));
+$("#importBtn").addEventListener("click", () => $("#importFile").click());
+$("#importFile").addEventListener("change", async (e) => {
+  try { const s = JSON.parse(await e.target.files[0].text()); state = { fields: {}, checks: {}, log: [], ...s }; save(); location.reload(); }
+  catch (err) { alert("This file is not a Play Launch Helper export."); }
+});
+$("#resetBtn").addEventListener("click", () => { if (confirm("Delete everything saved in this browser?")) { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); } });
+
+function render() { renderEligibility(); renderTracker(); renderChecklist(); }
+render();
+showTab(state.tab || "eligibility");
+</script>
+</body>
+</html>
