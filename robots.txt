@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://walkmn.github.io/google-play-closed-testing/sitemap.xml

@@ -1,0 +1,54 @@
+name: Join a mutual testing circle
+description: Get on the waitlist for the next group of indie developers who test each other's apps for 14 days.
+title: "[circle] "
+labels: ["circle-waitlist"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A circle is 15–20 developers who opt in to each other's closed tests, actually use the apps for 14 days and send feedback. No payments, no fake installs.
+        **This issue is public — don't post your email or other private data here.**
+  - type: input
+    id: app
+    attributes:
+      label: Your app (name and one-line description)
+      placeholder: "Habit Hero — a habit tracker with streaks"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options: [Game, Productivity / tools, Education, Health & fitness, Finance, Social / communication, Other]
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Your Android device and version (you'll test others' apps on it)
+      placeholder: "Pixel 7, Android 16"
+    validations:
+      required: true
+  - type: input
+    id: start
+    attributes:
+      label: When can you start? Timezone?
+      placeholder: "Any time from Dec 1, UTC+2"
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: How to reach you (Reddit or Telegram username — not email)
+      placeholder: "u/yourname or @yourname"
+    validations:
+      required: true
+  - type: checkboxes
+    id: commit
+    attributes:
+      label: Commitment
+      options:
+        - label: I will stay opted in to every app in my circle for the full 14 days
+          required: true
+        - label: I will open each app several times and send at least 2 pieces of real feedback per app
+          required: true

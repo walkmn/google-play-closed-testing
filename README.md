@@ -1,4 +1,4 @@
-# Play Launch Helper
+# Google Play Closed Testing Tracker
 
 A single static page that helps indie developers pass Google Play closed testing (12 testers × 14 days) and the production access application honestly.
 
@@ -9,6 +9,8 @@ A single static page that helps indie developers pass Google Play closed testing
 5. **Privacy policy generator** — downloadable HTML for free hosting.
 
 Data stays in the browser (localStorage) with JSON export/import. No backend, no accounts, no CDN.
+
+Live: https://walkmn.github.io/google-play-closed-testing/ — waitlist for testing circles: issues labelled `circle-waitlist`.
 
 Run locally: open `index.html`, or `python3 -m http.server 8790` and visit http://127.0.0.1:8790.
 Requirements that change (target API, dates) live in `FACTS` at the top of the script — update `CHECKED` with them.
