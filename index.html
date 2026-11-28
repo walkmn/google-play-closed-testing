@@ -104,10 +104,10 @@
 
 <header class="hero">
   <h1>Google Play closed testing: 12 testers, 14 days</h1>
-  <p class="sub">Track the 14 days, log what testers report and draft the production access answers from it. Free, no account, saved only in this browser.</p>
+  <p class="sub">Get real testers from a free mutual testing circle, then track the 14 days, log their feedback and draft the production access answers from it. No account, saved only in this browser.</p>
   <div class="actions">
-    <a class="btn ui-press ui-focus" href="#tracker" data-goatcounter-click="hero-tracker">Start the tracker</a>
-    <a class="btn ghost ui-press ui-press--on-dark ui-focus" href="circle.html" data-goatcounter-click="hero-circle">Find 12 testers</a>
+    <a class="btn ui-press ui-focus" id="heroCircle" href="circle.html" data-goatcounter-click="hero-circle">Find 12 testers</a>
+    <a class="btn ghost ui-press ui-press--on-dark ui-focus" id="heroTracker" href="#tracker" data-goatcounter-click="hero-tracker">Start the tracker</a>
   </div>
 </header>
 
@@ -384,8 +384,20 @@ function flip(id, text, now) {
   if (span.textContent === text) return;
   span.textContent = text; span.classList.remove("flip"); void span.offsetWidth; span.classList.add("flip");
 }
+// Primary hero action: testers for newcomers, the visitor's own countdown once they track a test.
+function renderHero(i) {
+  const c = $("#heroCircle"), t = $("#heroTracker");
+  const tracking = !!i;
+  t.textContent = !i ? "Start the tracker" : i.done ? "Continue: apply for production" : `Continue: day ${i.elapsed} of ${FACTS.DAYS}`;
+  t.href = i?.done ? "#answers" : "#tracker";
+  c.classList.toggle("ghost", tracking); c.classList.toggle("ui-press--on-dark", tracking);
+  t.classList.toggle("ghost", !tracking); t.classList.toggle("ui-press--on-dark", !tracking);
+  const first = tracking ? t : c;
+  if (first.previousElementSibling) first.parentNode.prepend(first);
+}
 function renderBoard() {
   const i = trackerInfo();
+  renderHero(i);
   if (!i) { flip("bClosed", "Not started"); flip("bAccess", "After the test"); return; }
   if (i.done) { flip("bClosed", `${FACTS.DAYS} days done`); flip("bAccess", "Apply now", true); }
   else {
