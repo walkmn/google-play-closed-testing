@@ -29,8 +29,8 @@ LOOKS_LIKE_CMD = re.compile(r"^\s*(app\s*:|(feedback|fixed)\s*:|(feedback|fixed)
 
 
 def load_config() -> dict:
-    cfg = {"group_url": "", "group_email": "", "size": 15, "min_size": 14, "wait_days": 7,
-           "start_after": 4, "remind_days": [5, 9, 12], "checkin_days": [3, 7, 11]}
+    cfg = {"group_url": "", "group_email": "", "size": 15, "open_at": 4, "start_apps": C.TESTERS + 1,
+           "app_days": 5, "remind_days": [5, 9, 12], "checkin_days": [3, 7, 11]}
     if CONFIG.exists():
         cfg.update(json.loads(CONFIG.read_text()))
     return cfg
@@ -49,9 +49,10 @@ def next_id(circles: list[dict]) -> str:
 
 
 def msg_welcome(pos: int, cfg: dict) -> str:
-    return (f"👋 Thanks for joining! You're number **{pos}** in line. A circle starts automatically "
-            f"as soon as {cfg['size']} developers are waiting (or {cfg['min_size']} who have waited "
-            f"{cfg['wait_days']}+ days).\n\n"
+    return (f"👋 Thanks for joining! You're number **{pos}** in line. A circle opens as soon as "
+            f"{cfg['open_at']} developers are waiting, and you'll be added to it automatically.\n\n"
+            f"**Speed it up:** know other developers who need testers? Send them {C.SITE}circle.html — "
+            f"the 14 days start once {cfg['start_apps']} apps are in a circle.\n\n"
             f"**What happens next** — you'll get a notification here, then:\n"
             f"1. Join one Google Group and add it as testers of your closed track.\n"
             f"2. Post your package name in the circle issue.\n"
@@ -69,8 +70,10 @@ def msg_circle(cid: str, members: list[str], cfg: dict) -> str:
             f"2. **Play Console → your app → Testing → Closed testing → Testers**: add the group "
             f"`{cfg['group_email']}` and save.\n"
             f"3. **Reply in this issue** with one line:\n   `app: your.package.name Your App Name`\n\n"
-            f"The 14 days start when everyone has posted their app (or after {cfg['start_after']} days). "
-            f"I'll post here when it starts.\n\n"
+            f"**When it starts:** the circle stays open for new members until {cfg['start_apps']} apps are posted — "
+            f"then every app has {C.TESTERS}+ testers and the 14 days start automatically. Meanwhile, opt in to the "
+            f"apps already listed and start testing. Post your app within {cfg['app_days']} days, or your place "
+            f"goes to someone else.\n\n"
             f"## During the 14 days\n"
             f"- Open each app's **Opt in** link on the live page, install it, and keep it installed.\n"
             f"- Really use each app a few times. Post at least {C.MIN_FEEDBACK} reports per app, one per line:\n"
@@ -81,6 +84,14 @@ def msg_circle(cid: str, members: list[str], cfg: dict) -> str:
             f"- Don't leave the group until you have production access.\n\n"
             f"Everything is automatic: the page updates after each comment, reminders come here.\n\n"
             + " ".join(C.mention(m) for m in members))
+
+
+def msg_joined(c: dict, new: list[str], napps: int, cfg: dict) -> str:
+    gh = [C.mention(u) for u in new if not C.is_tg(u)]
+    tg = len(new) - len(gh)
+    who = ", ".join(gh) + (f" (+{tg} via Telegram)" if gh and tg else f"{tg} via Telegram" if tg else "")
+    return (f"👋 New in the circle: {who}. Now {len(c['members'])} of {cfg['size']} members, "
+            f"{napps} of {cfg['start_apps']} apps posted — the 14 days start at {cfg['start_apps']}.")
 
 
 def msg_checkin(day: int, c: dict) -> str:
@@ -109,11 +120,24 @@ def plan(cfg: dict, circles: list[dict], waitlist: list[dict], comments: dict[in
     free = [i for i in C.pick_waitlist(waitlist, 10_000)
             if "circle-flake" not in i["labels"] and i["user"] not in taken]
 
-    # 1. Form a new circle when enough people wait.
+    # 1. Fill the open circle (one that hasn't started its 14 days yet), or open a new one
+    #    as soon as a few people wait. Nobody waits for a full circle to begin testing.
     chosen: list[dict] = []
     if cfg["group_url"] and cfg["group_email"]:
-        oldest_wait = days_between(free[0]["created_at"], today) if free else 0
-        if len(free) >= cfg["size"] or (len(free) >= cfg["min_size"] and oldest_wait >= cfg["wait_days"]):
+        open_c = next((c for c in circles if c["status"] == "forming" and len(c["members"]) < cfg["size"]), None)
+        if open_c:
+            chosen = free[: cfg["size"] - len(open_c["members"])]
+            if chosen:
+                open_c["members"] += [{"github": i["user"], "issue": i["number"], "joined": today.isoformat()} for i in chosen]
+                new = [i["user"] for i in chosen]
+                acts.append({"type": "add_members", "id": open_c["id"], "members": chosen,
+                             "url": f"https://github.com/{C.REPO}/issues/{open_c['tracking_issue']}",
+                             "body": msg_circle(open_c["id"], new, cfg)})
+                napps = len(C.parse_comments(comments.get(open_c["tracking_issue"], []),
+                                             {m["github"] for m in open_c["members"]})["apps"])
+                acts.append({"type": "comment", "issue": open_c["tracking_issue"],
+                             "body": msg_joined(open_c, new, napps, cfg)})
+        elif len(free) >= cfg["open_at"]:
             chosen = free[: cfg["size"]]
             cid = next_id(circles)
             acts.append({"type": "create_circle", "id": cid, "members": chosen,
@@ -139,6 +163,7 @@ def plan(cfg: dict, circles: list[dict], waitlist: list[dict], comments: dict[in
         c.setdefault("reminded", [])
         c.setdefault("hinted", [])
         c["progress"] = C.progress(parsed, members)
+        c["start_apps"] = cfg["start_apps"]
 
         # Hints for unreadable commands.
         for com in cm:
@@ -156,10 +181,21 @@ def plan(cfg: dict, circles: list[dict], waitlist: list[dict], comments: dict[in
             c["hinted"].append(com.get("id"))
 
         if c["status"] == "forming":
-            age = days_between(c["created"], today)
             posted = {a["owner"] for a in parsed["apps"].values()}
+            joined = {m["github"]: days_between(m.get("joined") or c["created"], today) for m in c["members"]}
             missing = [m for m in members if m not in posted]
-            if (not missing) or (age >= cfg["start_after"] and len(parsed["apps"]) >= 2):
+            # No app after app_days: the place goes to someone who is waiting.
+            gone = [m for m in c["members"] if m["github"] in missing and joined[m["github"]] >= cfg["app_days"]]
+            if gone:
+                c["members"] = [m for m in c["members"] if m not in gone]
+                members = [m["github"] for m in c["members"]]
+                missing = [m for m in missing if m in members]
+                for m in gone:
+                    acts.append({"type": "drop_member", "id": c["id"], "issue": m["issue"], "user": m["github"],
+                                 "body": f"{C.mention(m['github'])} no app was posted in circle {c['id']} within "
+                                         f"{cfg['app_days']} days, so your place went to someone who is waiting. "
+                                         f"Sign up again when your app is ready: {C.SITE}circle.html"})
+            if len(parsed["apps"]) >= cfg["start_apps"]:
                 c["status"], c["start_date"] = "running", today.isoformat()
                 note = "" if not missing else (
                     "\n\nNot posted yet: " + " ".join(C.mention(m) for m in missing)
@@ -168,11 +204,14 @@ def plan(cfg: dict, circles: list[dict], waitlist: list[dict], comments: dict[in
                              "body": f"🚀 **Day 1 of 14 starts today.** {len(parsed['apps'])} apps are in. "
                                      f"Opt in to every app on {C.SITE}circles/{c['id']}.html, install them and start "
                                      f"testing. Keep all of them installed and stay in the group for 14 days." + note})
-            elif missing and age >= 2 and "apps" not in c["reminded"]:
-                c["reminded"].append("apps")
-                acts.append({"type": "comment", "issue": issue,
-                             "body": "⏰ Still waiting for your app line (`app: your.package.name App Name`): "
-                                     + " ".join(C.mention(m) for m in missing)})
+            else:
+                late = [m for m in missing if joined[m] >= 2 and f"apps:{m}" not in c["reminded"]]
+                if late:
+                    c["reminded"] += [f"apps:{m}" for m in late]
+                    acts.append({"type": "comment", "issue": issue,
+                                 "body": "⏰ Still waiting for your app line (`app: your.package.name App Name`): "
+                                         + " ".join(C.mention(m) for m in late)
+                                         + f". After {cfg['app_days']} days without an app the place goes to someone who is waiting."})
 
         if c["status"] == "running":
             day = C.day_of(c, today) or 1
@@ -217,7 +256,11 @@ def status_json(cfg: dict, circles: list[dict], waitlist: list[dict], today: dat
     taken = {m["github"] for c in circles if c["status"] != "done" for m in c["members"]}
     waiting = [i for i in C.pick_waitlist(waitlist, 10_000)
                if "circle-flake" not in i["labels"] and i["user"] not in taken]
+    open_c = next((c for c in circles if c["status"] == "forming"), None)
     return {"updated": today.isoformat(), "waiting": len(waiting), "size": cfg["size"],
+            "open_at": cfg["open_at"], "start_apps": cfg["start_apps"],
+            "open": {"id": open_c["id"], "members": len(open_c["members"]), "apps": len(open_c.get("apps", {}))}
+            if open_c else None,
             "circles": [{"id": c["id"], "status": c["status"], "members": len(c["members"]),
                          "apps": len(c.get("apps", {})), "day": C.day_of(c, today)} for c in circles]}
 
@@ -283,6 +326,17 @@ def execute(acts: list[dict], circles: list[dict], cfg: dict, today: date, dry: 
             C.gh("issue", "edit", str(a["issue"]), "-R", C.REPO, "--add-label", ",".join(a["add"]))
         elif a["type"] == "close":
             C.gh("issue", "close", str(a["issue"]), "-R", C.REPO)
+        elif a["type"] == "add_members":
+            for i in a["members"]:
+                C.gh("issue", "edit", str(i["number"]), "-R", C.REPO, "--add-label", f"cohort-{a['id']}")
+                C.gh("issue", "comment", str(i["number"]), "-R", C.REPO, "--body",
+                     f"🎉 You're in circle {a['id']}: {a['url']} — please do the 3 steps there today.")
+            notify([i["user"] for i in a["members"] if C.is_tg(i["user"])], a["body"])
+        elif a["type"] == "drop_member":
+            C.gh("issue", "comment", str(a["issue"]), "-R", C.REPO, "--body", a["body"])
+            C.gh("issue", "edit", str(a["issue"]), "-R", C.REPO, "--remove-label", f"cohort-{a['id']}")
+            C.gh("issue", "close", str(a["issue"]), "-R", C.REPO)
+            notify([a["user"]] if C.is_tg(a["user"]) else [], a["body"])
         elif a["type"] == "create_circle":
             url = C.gh("issue", "create", "-R", C.REPO, "--title", f"Testing circle {a['id']}",
                        "--body", a["body"]).strip()
@@ -295,7 +349,8 @@ def execute(acts: list[dict], circles: list[dict], cfg: dict, today: date, dry: 
                      f"🎉 Your circle is ready: {url} — please do the 3 steps there today.")
             circles.append({"id": a["id"], "created": today.isoformat(), "status": "forming",
                             "group_url": cfg["group_url"], "tracking_issue": num, "start_date": None,
-                            "members": [{"github": i["user"], "issue": i["number"]} for i in a["members"]],
+                            "members": [{"github": i["user"], "issue": i["number"], "joined": today.isoformat()}
+                                        for i in a["members"]],
                             "reminded": [], "hinted": []})
             notify([i["user"] for i in a["members"] if C.is_tg(i["user"])], a["body"])
 

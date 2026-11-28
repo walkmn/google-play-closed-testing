@@ -132,7 +132,10 @@ test("circleStatus: day count, days left, short apps, check-in state", () => {
   assert.match(t, /last day today/);
   assert.match(t, /Feedback: done/);
   assert.match(t, /confirmed 4 Dec/);
-  assert.match(circleStatus("tg_x", "c001", { ...c, status: "forming", start_date: null }, "https://site/"), /getting ready: 3 of 3 apps.*\n\nYour app isn't registered/s);
+  const open = circleStatus("tg_x", "c001", { ...c, status: "forming", start_date: null }, "https://site/", day6, "MyBot");
+  assert.match(open, /is open: 3 developers joined, 3 of 13 apps posted/);
+  assert.match(open, /Your app isn't registered/);
+  assert.match(open, /t\.me\/MyBot/);
   assert.match(circleStatus("tg_1", "c001", { ...c, status: "done" }, "https://site/"), /finished its 14 days/);
 });
 

@@ -24,7 +24,7 @@ Typed commands work too: /join, /status, /app, /feedback, /fixed, /installed, an
 export function intro(env) {
   return `👋 Free testers for Google Play closed testing.
 
-About 15 indie developers test each other's apps for 14 days and send real feedback. Everything is automatic — this bot tells you when your circle starts and what to do.
+Up to 15 indie developers test each other's apps and send real feedback. A circle opens as soon as a few people sign up, and the official 14 days start once 13 apps are in — then every app has 12 testers. Everything is automatic: this bot tells you what to do.
 
 Fair play: for 14 days you keep the other members' apps installed, really use them, and send at least 2 pieces of feedback per app. No payments, no fake installs.
 
@@ -77,15 +77,18 @@ export const CHECKIN_KEYBOARD = { inline_keyboard: [[
   { text: "I removed one", callback_data: "ci:no" }]] };
 
 // /status for a circle member, from circles/<id>.json (apps, start_date, progress written by circle/auto.py).
-export function circleStatus(tg, id, circle, site, now = Date.now()) {
+export function circleStatus(tg, id, circle, site, now = Date.now(), bot = "") {
   const page = `${site}circles/${id}.html`;
   const apps = circle.apps || {};
   const own = Object.values(apps).some((a) => a.owner === tg);
   const ownLine = own ? "" : "\n\nYour app isn't registered yet: /app your.package.name App Name";
   if (circle.status === "done")
     return `Circle ${id} finished its 14 days. Apply for production access in Play Console, and stay in the Google Group until you get it.\n\nLive page: ${page}`;
-  if (circle.status !== "running" || !circle.start_date)
-    return `Circle ${id} is getting ready: ${Object.keys(apps).length} of ${(circle.members || []).length} apps posted. Day 1 starts when everyone has posted their app — I'll message you.${ownLine}\n\nLive page: ${page}`;
+  if (circle.status !== "running" || !circle.start_date) {
+    const need = circle.start_apps || 13, n = Object.keys(apps).length;
+    const invite = bot ? `\n\nKnow developers who need testers? Send them t.me/${bot} — every new app brings the start closer.` : "";
+    return `Circle ${id} is open: ${(circle.members || []).length} developers joined, ${n} of ${need} apps posted. The 14 days start automatically at ${need} apps — then every app has 12 testers. Meanwhile, opt in to the apps already listed and start testing.${ownLine}${invite}\n\nLive page: ${page}`;
+  }
   const start = Date.parse(circle.start_date + "T00:00:00Z");
   const today = Date.parse(new Date(now).toISOString().slice(0, 10) + "T00:00:00Z");
   const day = Math.min(DAYS, Math.max(1, Math.floor((today - start) / DAY_MS) + 1));
@@ -235,10 +238,11 @@ export async function handleMessage(env, msg) {
 
   if (c.cmd === "status") {
     const info = await circleOf(env, user);
-    if (info?.id) return out(circleStatus(user.tg, info.id, info.circle, env.SITE));
+    if (info?.id) return out(circleStatus(user.tg, info.id, info.circle, env.SITE, Date.now(), env.BOT_USERNAME));
     if (info?.issue?.state !== "open") return out("You're not on the waitlist. Tap «Join the waitlist» to sign up.");
     const s = await repoJson(env, "circles/status.json").catch(() => null);
-    return out(`You're on the waitlist.${s ? ` ${s.waiting} of ${s.size} developers are waiting.` : ""} I'll message you when your circle starts.`);
+    const next = s?.open ? ` You'll be added to circle ${s.open.id} within minutes.` : s ? ` A circle opens as soon as ${s.open_at || 4} developers are waiting (now ${s.waiting}).` : "";
+    return out(`You're on the waitlist.${next} I'll message you here.${env.BOT_USERNAME ? `\n\nKnow developers who need testers? Send them t.me/${env.BOT_USERNAME}` : ""}`);
   }
 
   if (c.cmd === "installed") return checkin(env, chat, user, !/^(no|removed)\b/i.test(c.arg));

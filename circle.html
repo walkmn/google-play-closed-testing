@@ -107,9 +107,9 @@
 <h2 id="how-h">How a circle runs</h2>
 <ol class="howto">
 <li><div><b>Sign up.</b> In Telegram send <code>/join Your app name</code> to the bot, or fill in the one-line GitHub form. A bot replies with your place in the line.</div></li>
-<li><div><b>Circle forms automatically.</b> When 15 developers are waiting (or 14 who have waited a week), the bot opens a circle issue and notifies everyone.</div></li>
+<li><div><b>A circle opens right away.</b> As soon as 4 developers sign up the bot opens a circle; everyone who joins later is added to it, up to 15. No waiting for a full group.</div></li>
 <li><div><b>5-minute setup.</b> Join the circle's Google Group, add the group as testers of your closed track in Play Console, and post one line: <code>app: your.package.name App Name</code>.</div></li>
-<li><div><b>14 days of testing.</b> Day 1 starts when everyone has posted their app (or after 4 days). Opt in to each app from the circle page, install it, use it a few times. On days 3, 7 and 11 the bot asks whether every app is still installed — one tap to answer; <code>/status</code> shows the days left.</div></li>
+<li><div><b>14 days of testing.</b> Start testing the apps already listed straight away. The official 14 days start automatically when 13 apps are in — then every app has 12 testers. Post your app within 5 days, or your place goes to someone waiting. Opt in to each app from the circle page, install it, use it a few times. On days 3, 7 and 11 the bot asks whether every app is still installed — one tap to answer; <code>/status</code> shows the days left.</div></li>
 <li><div><b>Send feedback.</b> At least 2 reports per app, one line each: <code>feedback other.package.name: what you found</code>. When you fix something in your own app: <code>fixed your.package.name: what you changed</code>.</div></li>
 <li><div><b>Finish and apply.</b> On day 15 the bot posts a summary with your feedback file. Import it into the <a href="./">tracker</a> and it drafts your production access answers from real feedback.</div></li>
 </ol>
@@ -156,12 +156,18 @@
 BetterUI.init(document);
 fetch("circles/status.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((s) => {
   if (!s) return;
-  const w = s.waiting || 0, size = s.size || 15;
-  document.getElementById("waiting").textContent = w;
-  const running = (s.circles || []).filter((c) => c.status !== "done").length;
-  document.getElementById("countText").textContent =
-    `of ${size} developers waiting for the next circle` + (running ? `, ${running} circle(s) running now` : "");
-  document.getElementById("countBar").style.width = `${Math.min(100, (w / size) * 100)}%`;
+  const need = s.start_apps || 13, running = (s.circles || []).filter((c) => c.status === "running").length;
+  const $ = (id) => document.getElementById(id);
+  if (s.open) {  // a circle is open: show how close it is to starting the 14 days
+    $("waiting").textContent = s.open.apps;
+    $("countText").textContent = `of ${need} apps in circle ${s.open.id} (${s.open.members} developers joined) — the 14 days start at ${need}. Join now and you're in it.`;
+    $("countBar").style.width = `${Math.min(100, (s.open.apps / need) * 100)}%`;
+  } else {
+    const w = s.waiting || 0, at = s.open_at || 4;
+    $("waiting").textContent = w;
+    $("countText").textContent = `of ${at} developers waiting — a circle opens at ${at}` + (running ? `, ${running} circle(s) running now` : "");
+    $("countBar").style.width = `${Math.min(100, (w / at) * 100)}%`;
+  }
 }).catch(() => {});
 </script>
 </body>

@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import auto  # noqa: E402
 
 CFG = {"group_url": "https://groups.google.com/g/circle", "group_email": "circle@googlegroups.com",
-       "size": 4, "min_size": 3, "wait_days": 7, "start_after": 4, "remind_days": [5, 9, 12]}
+       "size": 4, "open_at": 2, "start_apps": 4, "app_days": 5, "remind_days": [5, 9, 12]}
 
 
 def wl(n, user, created="2026-12-01", labels=("circle-waitlist",)):
@@ -36,13 +36,13 @@ def types(acts):
 
 class WaitlistTests(unittest.TestCase):
     def test_welcome_once_with_position(self):
-        acts = auto.plan(CFG, [], [wl(1, "ann"), wl(2, "bob", labels=("circle-waitlist", "welcomed"))], {},
+        acts = auto.plan({**CFG, "open_at": 3}, [], [wl(1, "ann"), wl(2, "bob", labels=("circle-waitlist", "welcomed"))], {},
                          date(2026, 12, 2))
         self.assertEqual(types(acts), ["comment", "label"])
         self.assertEqual(acts[0]["issue"], 1)
         self.assertIn("number **1**", acts[0]["body"])
 
-    def test_forms_circle_at_size_and_skips_welcome_for_them(self):
+    def test_opens_circle_early_up_to_size_and_skips_welcome_for_them(self):
         people = [wl(i, u) for i, u in enumerate(["ann", "bob", "cat", "dan", "eve"], 1)]
         acts = auto.plan(CFG, [], people, {}, date(2026, 12, 2))
         self.assertEqual(acts[0]["type"], "create_circle")
@@ -50,10 +50,26 @@ class WaitlistTests(unittest.TestCase):
         self.assertEqual(acts[0]["id"], "c001")
         self.assertEqual([a["issue"] for a in acts if a["type"] == "comment"], [5])
 
-    def test_forms_with_min_size_after_wait(self):
-        people = [wl(i, u) for i, u in enumerate(["ann", "bob", "cat"], 1)]
-        self.assertNotIn("create_circle", types(auto.plan(CFG, [], people, {}, date(2026, 12, 3))))
-        self.assertIn("create_circle", types(auto.plan(CFG, [], people, {}, date(2026, 12, 8))))
+    def test_opens_as_soon_as_open_at_people_wait(self):
+        self.assertNotIn("create_circle", types(auto.plan(CFG, [], [wl(1, "ann")], {}, date(2026, 12, 2))))
+        acts = auto.plan(CFG, [], [wl(1, "ann"), wl(2, "bob")], {}, date(2026, 12, 2))
+        self.assertEqual(len(acts[0]["members"]), 2)
+
+    def test_new_signups_join_the_open_circle(self):
+        c = circle_state()
+        c["members"] = c["members"][:2]  # ann, bob
+        acts = auto.plan(CFG, [c], [wl(7, "eve")], {50: APPS[:1]}, date(2026, 12, 3))
+        self.assertEqual(types(acts)[:2], ["add_members", "comment"])
+        self.assertEqual([m["github"] for m in c["members"]], ["ann", "bob", "eve"])
+        self.assertEqual(c["members"][-1]["joined"], "2026-12-03")
+        self.assertIn("@eve", acts[1]["body"])
+        self.assertIn("3 of 4 members, 1 of 4 apps", acts[1]["body"])
+        self.assertNotIn("create_circle", types(acts))
+
+    def test_full_open_circle_sends_newcomers_to_a_new_one(self):
+        acts = auto.plan(CFG, [circle_state()], [wl(7, "eve"), wl(8, "fay")], {50: []}, date(2026, 12, 2))
+        self.assertIn("create_circle", types(acts))
+        self.assertEqual(next(a for a in acts if a["type"] == "create_circle")["id"], "c002")
 
     def test_no_circle_without_group(self):
         people = [wl(i, u) for i, u in enumerate(["ann", "bob", "cat", "dan"], 1)]
@@ -75,14 +91,20 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(c["start_date"], "2026-12-02")
         self.assertIn("Day 1 of 14", acts[0]["body"])
 
-    def test_reminds_missing_apps_once_then_starts_after_wait(self):
+    def test_does_not_start_below_start_apps(self):
+        c = circle_state()
+        auto.plan(CFG, [c], [], {50: APPS[:3]}, date(2026, 12, 2))
+        self.assertEqual(c["status"], "forming")
+
+    def test_reminds_missing_apps_once_then_frees_the_place(self):
         c = circle_state()
         acts = auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 3))
-        self.assertIn("@cat", acts[0]["body"])
+        self.assertIn("@cat @dan", acts[0]["body"])
         self.assertEqual(auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 4)), [])
-        acts = auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 5))
-        self.assertEqual(c["status"], "running")
-        self.assertIn("@dan", acts[0]["body"])
+        acts = auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 6))  # 5 days after joining
+        self.assertEqual([a["user"] for a in acts if a["type"] == "drop_member"], ["cat", "dan"])
+        self.assertEqual([m["github"] for m in c["members"]], ["ann", "bob"])
+        self.assertEqual(c["status"], "forming")
 
     def test_feedback_reminder_on_day_5_only_once(self):
         c = circle_state("running", "2026-12-01")
@@ -151,10 +173,6 @@ class TelegramTests(unittest.TestCase):
         self.assertNotIn("@tg_b0b", acts[0]["body"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class CheckinTests(unittest.TestCase):
     CFG2 = {**CFG, "checkin_days": [3, 7, 11]}
 
@@ -187,3 +205,7 @@ class CheckinTests(unittest.TestCase):
         page = auto.C.render_page(c, auto.C.parse_comments(cm, {"ann", "bob", "cat", "dan"}), date(2026, 12, 6))
         self.assertIn("✓ day 3", page)
         self.assertIn("✗ removed · day 4", page)
+
+
+if __name__ == "__main__":
+    unittest.main()

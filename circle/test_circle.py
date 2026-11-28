@@ -64,7 +64,7 @@ class ParseTests(unittest.TestCase):
         html = circle.render_page(cohort, self.p, date(2026, 12, 5))
         self.assertIn("play.google.com/apps/testing/com.cat.game", html)
         self.assertIn("noindex", html)
-        self.assertIn("Starts when all apps are listed", html)
+        self.assertIn("Open for new members · 3 of 13 apps", html)
 
     def test_day_counter_caps_at_14(self):
         self.assertEqual(circle.day_of({"start_date": "2026-12-01"}, date(2026, 12, 1)), 1)

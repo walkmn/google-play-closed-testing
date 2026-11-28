@@ -589,7 +589,7 @@ $("#resetBtn").addEventListener("click", () => { if (confirm("Delete everything 
 function render() { renderEligibility(); renderTracker(); renderChecklist(); renderBoard(); }
 fetch("circles/status.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((st) => {
   if (!st) return; const run = (st.circles || []).filter((c) => c.status !== "done").length;
-  flip("bCircle", st.waiting ? `${st.waiting} of ${st.size} waiting` : run ? `${run} running` : "Open");
+  flip("bCircle", st.open ? `Open · ${st.open.apps} of ${st.start_apps || 13} apps` : st.waiting ? `${st.waiting} waiting` : run ? `${run} running` : "Open");
 }).catch(() => {});
 render();
 const hashTab = () => { const h = location.hash.slice(1); return document.querySelector(`nav button[data-tab="${CSS.escape(h)}"]`) ? h : null; };

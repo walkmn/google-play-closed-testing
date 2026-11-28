@@ -47,6 +47,7 @@ CIRCLES = ROOT / "circles"
 SITE = "https://walkmn.github.io/google-play-closed-testing/"
 DAYS = 14
 MIN_FEEDBACK = 2  # per tester, per app
+TESTERS = 12  # Google's requirement: 12 testers opted in, so a circle starts at 13 apps
 
 PKG = r"[a-zA-Z][\w]*(?:\.[a-zA-Z_][\w]*)+"
 RE_APP = re.compile(rf"^\s*app:\s*({PKG})\s*(.*)$", re.I)
@@ -181,7 +182,9 @@ def render_page(cohort: dict, parsed: dict, today: date) -> str:
                 cells += f"<td class='{'ok' if n >= MIN_FEEDBACK else 'low'}'>{n}</td>"
         rows += f"<tr><th>{escape(mention(m))}</th>{cells}{inst(m)}</tr>"
     group = cohort.get("group_url") or "#"
-    day_txt = f"Day {day} of {DAYS}" if day else "Starts when all apps are listed"
+    need = cohort.get("start_apps", TESTERS + 1)
+    day_txt = (f"Day {day} of {DAYS}" if day else
+               f"Open for new members · {len(parsed['apps'])} of {need} apps — the {DAYS} days start at {need}")
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">

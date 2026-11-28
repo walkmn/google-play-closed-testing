@@ -2,12 +2,17 @@
     "group_url": "https://groups.google.com/g/closed-testing-circle",
     "group_email": "closed-testing-circle@googlegroups.com",
     "size": 15,
-    "min_size": 14,
-    "wait_days": 7,
-    "start_after": 4,
     "remind_days": [
         5,
         9,
         12
+    ],
+    "open_at": 4,
+    "start_apps": 13,
+    "app_days": 5,
+    "checkin_days": [
+        3,
+        7,
+        11
     ]
 }
