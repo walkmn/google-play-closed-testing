@@ -38,7 +38,7 @@ code{background:var(--surface);border:1px solid var(--line);padding:1px 6px;bord
 .qa details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
 .qa details p{margin:0 0 16px;color:var(--muted)}
 .more{border-top:1px solid var(--line);margin-top:48px;padding-top:18px;color:var(--muted);font-size:.92rem}
-.more ul{margin:8px 0 0;padding-left:1.1em}.more li{margin:4px 0}
+.more ul{margin:8px 0 0;padding-left:1.1em}.more li{margin:4px 0}\n.faq details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:8px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:8px 0 0}
 footer{color:var(--muted);font-size:.85rem;margin-top:24px}
 """
 
@@ -162,14 +162,75 @@ GUIDES = [
   'desc': '“App not available”, “item not found” or no install button for closed testers on Google Play: the usual causes (unpublished release, wrong Google account, group not joined) and fixes.',
   'body': '\n<p>A tester opens your link and sees “not available”, “item not found”, or a Play page without an install button. Almost always it is one of these causes.</p>\n<h2>1. The release isn\'t published yet</h2>\n<p>The opt-in link only works once the closed release has passed review and is rolled out. Check the release status on the track. Right after publishing, it can take a while before the app shows up for testers.</p>\n<h2>2. Wrong Google account</h2>\n<p>The tester must opt in with the same Google account that is active in the Play Store app on their phone. Ask them to open the Play Store, tap their profile picture and check which account is selected — then open the opt-in link in a browser signed in to that same account.</p>\n<h2>3. Not a member of the list or group</h2>\n<ul>\n<li><b>Email list:</b> their exact Google account email must be on the list attached to <i>this</i> track, and the list must be saved.</li>\n<li><b>Google Group:</b> they must join the group <i>before</i> opting in, with the same account.</li>\n</ul>\n<h2>4. They opened the store page, not the opt-in link</h2>\n<p>Testers first need the opt-in page (<code>play.google.com/apps/testing/your.package.name</code>) and the <b>Become a tester</b> button. Only after that does the store page offer the install.</p>\n<h2>5. Device or country restrictions</h2>\n<p>If the app excludes their country, Android version or device in Play Console (countries, minimum SDK, device catalog), Play shows it as incompatible. Check the release\'s countries and the device catalog.</p>\n<h2>6. Caching</h2>\n<p>Clearing the Play Store cache or simply waiting a little often helps after a fresh opt-in.</p>\n<p>Fixed it? Make sure all your testers are really in — at least 12 must stay opted in for 14 days. Need more people? <a href="../circle.html">Join a free mutual testing circle</a>.</p>\n',
  },
+ {
+  'slug': 'android-developer-verification',
+  'title': 'Android Developer Verification 2026: What Google Play Developers Must Do',
+  'h1': 'Android developer verification: what Google Play developers need to do',
+  'desc': "Google's Android developer verification explained for indie developers: package name registration in Play Console, the 30 September 2026 deadline, identity checks, limited distribution for hobbyists and what changes in 2027.",
+  'body': '\n<p>Google now links every Android app to a verified developer. Certified Android devices check this when an app is installed, wherever the app comes from. Enforcement started on <b>30 September 2026</b> in Brazil, Indonesia, Singapore and Thailand, and Google plans to expand it to all certified devices worldwide in 2027.</p>\n<h2>If you publish on Google Play</h2>\n<ul>\n<li><b>Identity:</b> most Play developers have nothing new to do — the identity you verified when you created the developer account already counts. You can check it in Play Console under <b>Settings → Developer account</b>.</li>\n<li><b>Package names:</b> every app\'s package name must be registered to your account. Google says about 99% of Play apps were registered automatically. Open the Play Console <b>Home</b> page: if an app still needs registration, it is flagged there. Google asked developers to register remaining apps by 30 September 2026 to avoid their removal from Google Play.</li>\n<li><b>New apps:</b> creating an app in Play Console registers its package name automatically. If another developer already owns that name, Play Console asks you to choose a different one — pick a package name early and don\'t reuse sample names like <code>com.example.app</code>.</li>\n<li><b>Proving ownership:</b> registration can involve proving you hold the app\'s private signing key, for example by providing an APK signed with it. Keep your upload and signing keys backed up.</li>\n</ul>\n<h2>If you also distribute outside Google Play</h2>\n<p>You can register apps that you ship on other stores or your website in the same Play Console account, so they keep installing on certified devices. Developers who don\'t use Google Play at all sign up in the separate <b>Android Developer Console</b>.</p>\n<h2>Students and hobbyists</h2>\n<p>A <b>limited distribution</b> account lets you share an app with up to 20 devices without a government ID or a fee — useful for learning projects and apps for friends. Installing an app from an unregistered developer is still possible through ADB or an “advanced flow” with extra safety checks.</p>\n<h2>What it means for your closed test</h2>\n<p>Nothing changes in the <a href="set-up-closed-testing.html">closed testing setup</a>: testers install from Google Play, and your Play app is registered through Play Console. Before you start the 14 days, glance at the Play Console Home page and fix any registration warning, so the test isn\'t interrupted later.</p>\n<p>Details and dates can change — confirm in Google\'s <a href="https://developer.android.com/developer-verification/guides" rel="noopener">developer verification guide</a>.</p>\n',
+  'faq': [['Do Google Play developers need to verify again?', 'Usually not. Google says the identity you verified for your Play developer account already meets the requirement. Check it under Settings → Developer account in Play Console.'], ["How do I register my app's package name?", 'Most Play apps were registered automatically. The Play Console Home page shows any app that still needs registration; new apps are registered when you create them in Play Console.'], ['When does Android developer verification start?', 'It took effect on 30 September 2026 in Brazil, Indonesia, Singapore and Thailand. Google plans to expand it to all certified Android devices in 2027.']],
+ },
+ {
+  'slug': 'data-safety-form',
+  'title': 'How to Fill Out the Google Play Data Safety Form (Indie Developer Guide)',
+  'h1': 'How to fill out the Google Play Data safety form',
+  'desc': 'A practical walkthrough of the Google Play Data safety form: what counts as collected or shared, how SDKs like AdMob and Firebase affect your answers, encryption, data deletion and common mistakes.',
+  'body': '\n<p>The Data safety section on your store listing tells users what data your app collects, what it shares and how it protects it. You fill it in once in Play Console (<b>Policy → App content → Data safety</b>) and update it whenever your app or its SDKs change.</p>\n<h2>Who has to fill it in</h2>\n<ul>\n<li>Every app on closed, open or production tracks — so you need it <b>before your closed test</b>.</li>\n<li>Apps only on internal testing are exempt.</li>\n<li>Apps that collect nothing still fill it in (answering that no data is collected) and still need a <a href="privacy-policy-for-app.html">privacy policy</a>.</li>\n</ul>\n<h2>Collected vs shared</h2>\n<ul>\n<li><b>Collected</b> means the data leaves the user\'s device — sent by your code <i>or by any SDK in your app</i>.</li>\n<li><b>Shared</b> means collected data goes to a third party. Sending data to a service provider that processes it on your behalf (for example your own backend host) is not sharing.</li>\n<li>Data processed only on the device is not collected. Data handled <i>ephemerally</i> (in memory, only to serve the request) is still declared in the form, but isn\'t shown on the listing.</li>\n</ul>\n<h2>Don\'t forget your SDKs</h2>\n<p>You are responsible for what libraries collect. Typical examples for indie apps:</p>\n<ul>\n<li><b>Ads (AdMob, Unity Ads):</b> usually device or other IDs, approximate location, app interactions and diagnostics — collected and often shared for advertising.</li>\n<li><b>Firebase Analytics / Crashlytics:</b> app interactions, crash logs, diagnostics and device IDs.</li>\n<li><b>Google Play Billing:</b> purchase history.</li>\n</ul>\n<p>Each SDK publishes its own Data safety guidance — look it up in the Google Play SDK Index or the SDK\'s docs and copy their answers into yours.</p>\n<h2>The other questions</h2>\n<ol>\n<li><b>Encryption in transit:</b> “Yes” if all data travels over HTTPS/TLS.</li>\n<li><b>Deletion:</b> whether users can request deletion of their data. If your app lets users create an account, Google\'s policy also expects an in-app way and a web link to delete the account.</li>\n<li><b>Per data type:</b> collected or shared, ephemeral or not, required or optional, and why (app functionality, analytics, advertising…).</li>\n</ol>\n<h2>Common mistakes</h2>\n<ul>\n<li>Declaring “no data collected” while shipping an ads or analytics SDK.</li>\n<li>A privacy policy that contradicts the form. Our free <a href="../#privacy">privacy policy generator</a> starts from the same SDK list.</li>\n<li>Forgetting to update the form after adding a new SDK.</li>\n</ul>\n<p>Google says the developer alone is responsible for accurate declarations and may take enforcement action on mismatches. Check Google\'s <a href="https://support.google.com/googleplay/android-developer/answer/10787469" rel="noopener">Data safety help page</a> for the full definitions.</p>\n',
+  'faq': [['Do I need the Data safety form for closed testing?', 'Yes. Apps on closed, open or production tracks must complete it. Only apps that are exclusively on internal testing are exempt.'], ['My app collects no data. Do I still fill it in?', 'Yes. You answer that no data is collected or shared, and you still need a privacy policy link.'], ['Do SDKs count as my app collecting data?', 'Yes. Data sent off the device by libraries such as ads or analytics SDKs counts as collected by your app, and you must declare it.']],
+ },
+ {
+  'slug': 'privacy-policy-for-app',
+  'title': 'Privacy Policy for a Google Play App: Requirements and a Free Generator',
+  'h1': 'Privacy policy for your Google Play app — requirements and a free generator',
+  'desc': 'Every Google Play app needs a privacy policy, even if it collects no data. Where to link it, what the URL must look like, what to include, and a free generator for indie developers.',
+  'body': '\n<p>Google Play requires a privacy policy for <b>every</b> app — including apps that don\'t collect any personal data and apps not aimed at children. Without one you can\'t complete the app setup, so you can\'t start your closed test.</p>\n<h2>Where it must appear</h2>\n<ul>\n<li>In Play Console: <b>Policy → App content → Privacy policy</b>, as a URL.</li>\n<li>Inside the app too — a link in settings or the about screen is enough.</li>\n</ul>\n<h2>What the URL must look like</h2>\n<ul>\n<li>A public, active web page over <code>https://</code> with a valid certificate.</li>\n<li>Reachable worldwide, without login or geoblocking.</li>\n<li>A normal web page — not a PDF or a downloadable file — and not editable by others (so no shared doc anyone can change).</li>\n<li>Specific to your app, not a generic company page.</li>\n</ul>\n<p>Free hosting that works: GitHub Pages, Netlify, Cloudflare Pages, or a page on your own site.</p>\n<h2>What to write</h2>\n<ul>\n<li>What data your app and its SDKs access, collect, use and share — matching your <a href="data-safety-form.html">Data safety form</a>.</li>\n<li>The types of third parties the data goes to (ads, analytics, crash reporting) with links to their policies.</li>\n<li>How long you keep data and how users can ask for deletion.</li>\n<li>How data is protected, and how to contact you.</li>\n<li>If users can create accounts: how to delete the account.</li>\n</ul>\n<h2>Generate one for free</h2>\n<p>The <a href="../#privacy">privacy policy generator</a> in our tracker asks a few questions (app name, contact, which SDKs you use) and produces a plain HTML page you can host. It runs in your browser and nothing is sent anywhere. It\'s a starting point, not legal advice — read it and adjust it to what your app really does.</p>\n<p>Then continue with the <a href="set-up-closed-testing.html">closed testing setup</a>.</p>\n',
+  'faq': [['Does my app need a privacy policy if it collects no data?', "Yes. Google Play requires a privacy policy link for every app, even if it doesn't access personal or sensitive data."], ['Can my privacy policy be a PDF or a Google Doc?', 'It must be a standard, non-editable web page on a public HTTPS URL, reachable worldwide without login. A PDF or downloadable file is not accepted.']],
+ },
 ]
+
+
+
+def faq_ld(pairs):
+    return {"@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in pairs]}
+
+
+def sync_page_faq(path):
+    """Regenerate the FAQPage JSON-LD of a page from its visible <details> FAQ, so they never drift."""
+    import re
+    from html import unescape
+    html = path.read_text()
+    text = lambda x: re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", x))).strip()
+    pairs = [(text(q), text(a)) for q, a in re.findall(
+        r"<details><summary>(.*?)</summary><p>(.*?)</p></details>", html, re.S)]
+    m = re.search(r'(<script type="application/ld\+json">)(.*?)(</script>)', html, re.S)
+    data = json.loads(m.group(2))
+    nodes = data.get("@graph") or [{k: v for k, v in data.items() if k != "@context"}]
+    nodes = [n for n in nodes if n.get("@type") != "FAQPage"] + ([faq_ld(pairs)] if pairs else [])
+    out = json.dumps({"@context": "https://schema.org", "@graph": nodes}, ensure_ascii=False, indent=1)
+    path.write_text(html[:m.start(2)] + "\n" + out + "\n" + html[m.end(2):])
+    return len(pairs)
 
 (ROOT / "guides" / "guide.css").write_text(CSS)
 for g in GUIDES:
     url = f"{BASE}guides/{g['slug']}.html"
-    ld = {"@context": "https://schema.org", "@type": "Article", "headline": g["h1"],
-          "description": g["desc"], "datePublished": DATE, "dateModified": DATE,
-          "mainEntityOfPage": url, "image": BASE + "icon-192.png"}
+    graph = [
+        {"@type": "Article", "headline": g["h1"], "description": g["desc"],
+         "datePublished": DATE, "dateModified": DATE, "mainEntityOfPage": url,
+         "image": BASE + "icon-192.png", "inLanguage": "en",
+         "author": {"@type": "Organization", "name": "Closed Testing Tracker", "url": BASE},
+         "publisher": {"@type": "Organization", "name": "Closed Testing Tracker", "url": BASE}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Closed Testing Tracker", "item": BASE},
+            {"@type": "ListItem", "position": 2, "name": "Guides", "item": BASE + "#guides"},
+            {"@type": "ListItem", "position": 3, "name": g["h1"], "item": url}]},
+    ]
+    if g.get("faq"):
+        graph.append(faq_ld(g["faq"]))
+    ld = {"@context": "https://schema.org", "@graph": graph}
+    faq_html = ("<h2>Quick answers</h2>\n<div class=\"faq\">" + "".join(
+        f"<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>" for q, a in g["faq"])
+        + "</div>") if g.get("faq") else ""
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -199,6 +260,7 @@ for g in GUIDES:
 <h1>{escape(g['h1'])}</h1>
 <p class="meta">Updated {DATE}</p>
 {g['body'].strip()}
+{faq_html}
 <div class="box"><b>Need real testers?</b>Join a free mutual testing circle: about 15 indie developers test each other's apps for 14 days and send feedback. Fully automatic, no payments, no fake installs. <a href="../circle.html">How it works</a><br>
 <a class="btn" href="https://t.me/ClosedTestingCircleBot" rel="noopener" data-goatcounter-click="join-tg-{g['slug']}">Join via Telegram</a> <a class="btn ghost" href="{WAITLIST}" rel="noopener" data-goatcounter-click="join-circle-{g['slug']}">via GitHub</a></div>
 </article>
@@ -214,3 +276,6 @@ urls = [BASE, BASE + "circle.html"] + [f"{BASE}guides/{g['slug']}.html" for g in
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + "".join(f"  <url><loc>{u}</loc><lastmod>{DATE}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 print("ok", len(urls))
+
+for page in ("index.html", "circle.html"):
+    print(page, "faq:", sync_page_faq(ROOT / page))

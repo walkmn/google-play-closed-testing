@@ -29,11 +29,64 @@ code{background:var(--surface);border:1px solid var(--line);padding:1px 5px;bord
 .cta{text-align:center;margin:34px 0}
 </style>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
- {"@type":"Question","name":"Is the testing circle free?","acceptedAnswer":{"@type":"Answer","text":"Yes. You pay with your time: you test the other members' apps and send feedback, they test yours."}},
- {"@type":"Question","name":"Is a mutual testing circle allowed by Google Play?","acceptedAnswer":{"@type":"Answer","text":"Members are real developers who opt in through Google's official closed testing flow with a Google Group and actually use the apps. Nobody is paid for installs and no activity is automated."}},
- {"@type":"Question","name":"How long do I wait for a circle?","acceptedAnswer":{"@type":"Answer","text":"A circle starts automatically when 15 developers are waiting, or 14 who have waited a week. The live counter on the page shows the current number."}}
-]}
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Is it really free?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. You pay with time: you test their apps, they test yours."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is this allowed by Google Play?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Members are real developers using Google's official closed testing flow (Google Group + opt-in link) and really using the apps. Nobody is paid for installs and nothing is automated on devices or in Play Console. Google decides on your application — the circle gives you real testers and real feedback to show."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What is public?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Your GitHub username, your app's package name and name, and the feedback lines posted in the circle issue. Emails stay inside the Google Group and are never posted on GitHub."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What if someone leaves?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Circles have about 15 members, so each app has around 14 potential testers — a margin above 12. Still, if you see your opted-in count drop below 12 in Play Console, say so in the circle issue."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I leave the waitlist?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. In Telegram send /leave to the bot; on GitHub close your sign-up issue. The bot won't pick you."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do I have to run or check anything?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. A bot welcomes you, forms the circle, starts the 14 days, reminds people who are behind, answers wrongly formatted commands and posts the final summary. You only follow the bot's messages in Telegram or notifications from GitHub."
+     }
+    }
+   ]
+  }
+ ]
+}
 </script>
 <script data-goatcounter="https://ognarik.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -82,8 +135,8 @@ code{background:var(--surface);border:1px solid var(--line);padding:1px 5px;bord
   <details><summary>Is this allowed by Google Play?</summary><p>Members are real developers using Google's official closed testing flow (Google Group + opt-in link) and really using the apps. Nobody is paid for installs and nothing is automated on devices or in Play Console. Google decides on your application — the circle gives you real testers and real feedback to show.</p></details>
   <details><summary>What is public?</summary><p>Your GitHub username, your app's package name and name, and the feedback lines posted in the circle issue. Emails stay inside the Google Group and are never posted on GitHub.</p></details>
   <details><summary>What if someone leaves?</summary><p>Circles have about 15 members, so each app has around 14 potential testers — a margin above 12. Still, if you see your opted-in count drop below 12 in Play Console, say so in the circle issue.</p></details>
-  <details><summary>Can I leave the waitlist?</summary><p>Yes — close your sign-up issue and the bot won't pick you.</p></details>
-  <details><summary>Do I have to run or check anything?</summary><p>No. A bot welcomes you, forms the circle, starts the 14 days, reminds people who are behind, answers wrongly formatted commands and posts the final summary. You only follow notifications from GitHub.</p></details>
+  <details><summary>Can I leave the waitlist?</summary><p>Yes. In Telegram send <code>/leave</code> to the bot; on GitHub close your sign-up issue. The bot won't pick you.</p></details>
+  <details><summary>Do I have to run or check anything?</summary><p>No. A bot welcomes you, forms the circle, starts the 14 days, reminds people who are behind, answers wrongly formatted commands and posts the final summary. You only follow the bot's messages in Telegram or notifications from GitHub.</p></details>
 </div>
 
 <div class="cta"><a class="btn" href="https://t.me/ClosedTestingCircleBot" data-goatcounter-click="join-tg-circlepage-bottom">Join via Telegram</a> <a class="btn ghost" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" data-goatcounter-click="join-circle-circlepage-bottom">Join via GitHub</a></div>

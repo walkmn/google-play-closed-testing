@@ -17,15 +17,76 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0b7a53">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[
- {"@type":"WebApplication","name":"Google Play Closed Testing Tracker","url":"https://walkmn.github.io/google-play-closed-testing/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
- {"@type":"FAQPage","mainEntity":[
-  {"@type":"Question","name":"Who needs 12 testers for Google Play closed testing?","acceptedAnswer":{"@type":"Answer","text":"Developers with a personal Google Play developer account created after 13 November 2023 must run a closed test with at least 12 testers who stay opted in for 14 days in a row before they can apply for production access."}},
-  {"@type":"Question","name":"Why does Google reject production access after 14 days of testing?","acceptedAnswer":{"@type":"Answer","text":"Developers report rejections for insufficient engagement: testers installed the app but did not use it, and no feedback or updates came out of the test. Log real feedback and ship at least one update based on it."}},
-  {"@type":"Question","name":"Is it safe to buy Google Play testers?","acceptedAnswer":{"@type":"Answer","text":"Paid testers who only install the app rarely produce real engagement, and fake activity can put your developer account at risk. Mutual testing with other developers who actually use your app and send feedback is the safer route."}},
-  {"@type":"Question","name":"How long does it take to publish after closed testing?","acceptedAnswer":{"@type":"Answer","text":"Plan for about three weeks: 14 days of testing, a few days for the production access decision, then the regular review of your production release."}}
- ]}
-]}
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "Google Play Closed Testing Tracker",
+   "url": "https://walkmn.github.io/google-play-closed-testing/",
+   "applicationCategory": "DeveloperApplication",
+   "operatingSystem": "Any",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Who needs 12 testers for 14 days?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Developers with a personal Google Play developer account created after 13 November 2023. Before the Production track unlocks, you must run a closed test with at least 12 testers who stay opted in for 14 days in a row, then apply for production access in Play Console."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Why was my production access rejected?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The most common reported reason is “insufficient engagement”: testers joined and maybe installed the app, but did not use it, and nothing changed in the app during the test. Collect real feedback, fix something, upload an update, and describe it in the application. The feedback log above is built for exactly that."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What does the production access application ask?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Three groups of questions: about your closed test (how you recruited testers, what they did, what feedback you got and what you changed), about your app (who it is for and what it does), and about production readiness. Specific, honest answers backed by your log work better than generic text."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Should I buy testers?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Installs from paid tester services rarely look like real use, and fake activity can put your account at risk. A mutual testing circle with other indie developers who really open your app and report bugs is safer — and you get useful feedback."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does pausing the test reset the 14 days?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The days count only while at least 12 testers are opted in. Halting or pausing the closed track can restart the clock, so keep a margin of 15+ testers and don't stop the track."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How long until my app is live?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Roughly three weeks: 14 days of testing, a few days for Google's production access decision, then the usual review of your first production release."
+     }
+    }
+   ]
+  }
+ ]
+}
 </script>
 <style>
 :root {
@@ -276,6 +337,9 @@ footer .actions .btn { margin-top: 0; font-size: .88rem; padding: 8px 14px; }
     <a href="guides/production-access-rejected.html"><b>Production access rejected?</b><span>Why “insufficient engagement” happens and how to reapply.</span></a>
     <a href="guides/production-access-questions.html"><b>The application questions</b><span>What Google asks after the closed test and how to answer well.</span></a>
     <a href="guides/14-day-clock-reset.html"><b>Will my 14 days reset?</b><span>What counts toward the 14 days and what can restart them.</span></a>
+    <a href="guides/android-developer-verification.html"><b>Developer verification</b><span>Package name registration and the 2026–2027 rollout, explained.</span></a>
+    <a href="guides/data-safety-form.html"><b>Data safety form</b><span>Collected vs shared, SDKs like AdMob and Firebase, common mistakes.</span></a>
+    <a href="guides/privacy-policy-for-app.html"><b>Privacy policy for your app</b><span>What Google requires and a free generator.</span></a>
     <a href="guides/target-api-level-36.html"><b>Target API 36 (Android 16)</b><span>The 31 Aug 2026 requirement and how to update safely.</span></a>
   </div>
   <h2 id="faq">Common questions</h2>
@@ -577,7 +641,10 @@ fetch("circles/status.json", { cache: "no-store" }).then((r) => (r.ok ? r.json()
   if (st && st.waiting) $("#waitCount").textContent = ` · ${st.waiting} of ${st.size} already waiting`;
 }).catch(() => {});
 render();
-showTab(state.tab || "eligibility");
+const hashTab = () => { const h = location.hash.slice(1); return document.querySelector(`nav button[data-tab="${CSS.escape(h)}"]`) ? h : null; };
+showTab(hashTab() || state.tab || "eligibility");
+if (hashTab()) document.querySelector("nav").scrollIntoView();
+addEventListener("hashchange", () => { const t = hashTab(); if (t) { showTab(t); document.querySelector("nav").scrollIntoView(); } });
 </script>
 </body>
 </html>

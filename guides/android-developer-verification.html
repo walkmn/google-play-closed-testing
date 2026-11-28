@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android Developer Verification 2026: What Google Play Developers Must Do</title>
+<meta name="description" content="Google&#x27;s Android developer verification explained for indie developers: package name registration in Play Console, the 30 September 2026 deadline, identity checks, limited distribution for hobbyists and what changes in 2027.">
+<link rel="canonical" href="https://walkmn.github.io/google-play-closed-testing/guides/android-developer-verification.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Android Developer Verification 2026: What Google Play Developers Must Do">
+<meta property="og:description" content="Google&#x27;s Android developer verification explained for indie developers: package name registration in Play Console, the 30 September 2026 deadline, identity checks, limited distribution for hobbyists and what changes in 2027.">
+<meta property="og:url" content="https://walkmn.github.io/google-play-closed-testing/guides/android-developer-verification.html">
+<meta property="og:image" content="https://walkmn.github.io/google-play-closed-testing/icon-192.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0b7a53">
+<link rel="stylesheet" href="guide.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Android developer verification: what Google Play developers need to do", "description": "Google's Android developer verification explained for indie developers: package name registration in Play Console, the 30 September 2026 deadline, identity checks, limited distribution for hobbyists and what changes in 2027.", "datePublished": "2026-11-28", "dateModified": "2026-11-28", "mainEntityOfPage": "https://walkmn.github.io/google-play-closed-testing/guides/android-developer-verification.html", "image": "https://walkmn.github.io/google-play-closed-testing/icon-192.png", "inLanguage": "en", "author": {"@type": "Organization", "name": "Closed Testing Tracker", "url": "https://walkmn.github.io/google-play-closed-testing/"}, "publisher": {"@type": "Organization", "name": "Closed Testing Tracker", "url": "https://walkmn.github.io/google-play-closed-testing/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Closed Testing Tracker", "item": "https://walkmn.github.io/google-play-closed-testing/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://walkmn.github.io/google-play-closed-testing/#guides"}, {"@type": "ListItem", "position": 3, "name": "Android developer verification: what Google Play developers need to do", "item": "https://walkmn.github.io/google-play-closed-testing/guides/android-developer-verification.html"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do Google Play developers need to verify again?", "acceptedAnswer": {"@type": "Answer", "text": "Usually not. Google says the identity you verified for your Play developer account already meets the requirement. Check it under Settings \u2192 Developer account in Play Console."}}, {"@type": "Question", "name": "How do I register my app's package name?", "acceptedAnswer": {"@type": "Answer", "text": "Most Play apps were registered automatically. The Play Console Home page shows any app that still needs registration; new apps are registered when you create them in Play Console."}}, {"@type": "Question", "name": "When does Android developer verification start?", "acceptedAnswer": {"@type": "Answer", "text": "It took effect on 30 September 2026 in Brazil, Indonesia, Singapore and Thailand. Google plans to expand it to all certified Android devices in 2027."}}]}]}</script>
+<script data-goatcounter="https://ognarik.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<main class="wrap">
+<a class="brand" href="../"><img src="../favicon.svg" alt="" width="28" height="28"> Closed Testing Tracker</a>
+<article>
+<h1>Android developer verification: what Google Play developers need to do</h1>
+<p class="meta">Updated 2026-11-28</p>
+<p>Google now links every Android app to a verified developer. Certified Android devices check this when an app is installed, wherever the app comes from. Enforcement started on <b>30 September 2026</b> in Brazil, Indonesia, Singapore and Thailand, and Google plans to expand it to all certified devices worldwide in 2027.</p>
+<h2>If you publish on Google Play</h2>
+<ul>
+<li><b>Identity:</b> most Play developers have nothing new to do — the identity you verified when you created the developer account already counts. You can check it in Play Console under <b>Settings → Developer account</b>.</li>
+<li><b>Package names:</b> every app's package name must be registered to your account. Google says about 99% of Play apps were registered automatically. Open the Play Console <b>Home</b> page: if an app still needs registration, it is flagged there. Google asked developers to register remaining apps by 30 September 2026 to avoid their removal from Google Play.</li>
+<li><b>New apps:</b> creating an app in Play Console registers its package name automatically. If another developer already owns that name, Play Console asks you to choose a different one — pick a package name early and don't reuse sample names like <code>com.example.app</code>.</li>
+<li><b>Proving ownership:</b> registration can involve proving you hold the app's private signing key, for example by providing an APK signed with it. Keep your upload and signing keys backed up.</li>
+</ul>
+<h2>If you also distribute outside Google Play</h2>
+<p>You can register apps that you ship on other stores or your website in the same Play Console account, so they keep installing on certified devices. Developers who don't use Google Play at all sign up in the separate <b>Android Developer Console</b>.</p>
+<h2>Students and hobbyists</h2>
+<p>A <b>limited distribution</b> account lets you share an app with up to 20 devices without a government ID or a fee — useful for learning projects and apps for friends. Installing an app from an unregistered developer is still possible through ADB or an “advanced flow” with extra safety checks.</p>
+<h2>What it means for your closed test</h2>
+<p>Nothing changes in the <a href="set-up-closed-testing.html">closed testing setup</a>: testers install from Google Play, and your Play app is registered through Play Console. Before you start the 14 days, glance at the Play Console Home page and fix any registration warning, so the test isn't interrupted later.</p>
+<p>Details and dates can change — confirm in Google's <a href="https://developer.android.com/developer-verification/guides" rel="noopener">developer verification guide</a>.</p>
+<h2>Quick answers</h2>
+<div class="faq"><details><summary>Do Google Play developers need to verify again?</summary><p>Usually not. Google says the identity you verified for your Play developer account already meets the requirement. Check it under Settings → Developer account in Play Console.</p></details><details><summary>How do I register my app&#x27;s package name?</summary><p>Most Play apps were registered automatically. The Play Console Home page shows any app that still needs registration; new apps are registered when you create them in Play Console.</p></details><details><summary>When does Android developer verification start?</summary><p>It took effect on 30 September 2026 in Brazil, Indonesia, Singapore and Thailand. Google plans to expand it to all certified Android devices in 2027.</p></details></div>
+<div class="box"><b>Need real testers?</b>Join a free mutual testing circle: about 15 indie developers test each other's apps for 14 days and send feedback. Fully automatic, no payments, no fake installs. <a href="../circle.html">How it works</a><br>
+<a class="btn" href="https://t.me/ClosedTestingCircleBot" rel="noopener" data-goatcounter-click="join-tg-android-developer-verification">Join via Telegram</a> <a class="btn ghost" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" rel="noopener" data-goatcounter-click="join-circle-android-developer-verification">via GitHub</a></div>
+</article>
+<div class="more"><b>More guides</b><ul><li><a href="production-access-rejected.html">Production access rejected after closed testing — why, and what to do next</a></li><li><a href="production-access-questions.html">The production access application: what Google asks and how to answer</a></li><li><a href="14-day-clock-reset.html">Does the 14-day closed testing period reset?</a></li><li><a href="how-to-get-12-testers.html">How to get 12 testers for Google Play closed testing — for free</a></li><li><a href="set-up-closed-testing.html">How to set up closed testing in Google Play Console, step by step</a></li><li><a href="internal-closed-open-testing.html">Internal vs closed vs open testing on Google Play — which one counts</a></li><li><a href="target-api-level-36.html">Target API level 36 (Android 16) on Google Play — what you need to do</a></li><li><a href="testers-cannot-find-app.html">Testers can&#x27;t find or install your closed-testing app — how to fix it</a></li><li><a href="data-safety-form.html">How to fill out the Google Play Data safety form</a></li><li><a href="privacy-policy-for-app.html">Privacy policy for your Google Play app — requirements and a free generator</a></li><li><a href="../">Free closed testing tracker</a> · <a href="../circle.html">Free testing circle</a></li></ul></div>
+<footer>Not affiliated with Google. Requirements change — confirm in Play Console.</footer>
+</main>
+</body>
+</html>
