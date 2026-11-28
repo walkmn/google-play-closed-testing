@@ -11,6 +11,11 @@
 <meta property="og:description" content="Track your 14-day closed test, prove real tester engagement and draft your production access application. Free, no login.">
 <meta property="og:url" content="https://walkmn.github.io/google-play-closed-testing/">
 <meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://walkmn.github.io/google-play-closed-testing/icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b7a53">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
  {"@type":"WebApplication","name":"Google Play Closed Testing Tracker","url":"https://walkmn.github.io/google-play-closed-testing/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
@@ -36,7 +41,14 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; font-size: 16px; }
 header, main, footer { max-width: 860px; margin: 0 auto; padding: 0 16px; }
-header { padding-top: 40px; padding-bottom: 8px; }
+header { padding-top: 28px; padding-bottom: 8px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.95rem; margin-bottom: 18px; }
+.guides { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+@media (max-width: 700px) { .guides { grid-template-columns: 1fr; } }
+.guides a { display: block; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 14px; text-decoration: none; color: var(--ink); }
+.guides a b { display: block; margin-bottom: 4px; }
+.guides a span { color: var(--muted); font-size: 0.9rem; }
+.guides a:hover { border-color: var(--accent); }
 h1 { font-size: 1.9rem; margin: 0 0 6px; letter-spacing: -0.01em; }
 header p { color: var(--muted); margin: 0; max-width: 60ch; }
 nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 24px auto 0; max-width: 860px; padding: 0 16px; position: sticky; top: 0; background: var(--bg); padding-top: 8px; padding-bottom: 8px; z-index: 2; }
@@ -91,6 +103,7 @@ a { color: var(--accent); }
 </head>
 <body>
 <header>
+  <div class="brand"><img src="favicon.svg" alt="" width="28" height="28"> Closed Testing Tracker</div>
   <h1>Google Play closed testing: 12 testers, 14 days</h1>
   <p>Get your app through Google Play closed testing and production access the honest way: track the test, prove real engagement, and fix what reviewers check. Free, no login — everything stays in your browser.</p>
   <div class="circle">
@@ -208,6 +221,12 @@ a { color: var(--accent); }
 </main>
 
 <article class="faq">
+  <h2>Guides</h2>
+  <div class="guides">
+    <a href="guides/production-access-rejected.html"><b>Production access rejected?</b><span>Why “insufficient engagement” happens and how to reapply.</span></a>
+    <a href="guides/production-access-questions.html"><b>The application questions</b><span>What Google asks after the closed test and how to answer well.</span></a>
+    <a href="guides/14-day-clock-reset.html"><b>Will my 14 days reset?</b><span>What counts toward the 14 days and what can restart them.</span></a>
+  </div>
   <h2>Google Play closed testing — common questions</h2>
   <h3>Who needs 12 testers for 14 days?</h3>
   <p>Developers with a personal Google Play developer account created after 13 November 2023. Before the Production track unlocks, you must run a closed test with at least 12 testers who stay opted in for 14 days in a row, then apply for production access in Play Console.</p>

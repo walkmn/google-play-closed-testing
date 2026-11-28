@@ -16,3 +16,5 @@ Run locally: open `index.html`, or `python3 -m http.server 8790` and visit http:
 Requirements that change (target API, dates) live in `FACTS` at the top of the script — update `CHECKED` with them.
 
 Design and roadmap (Ukrainian): `docs/design.md`.
+
+Guides are generated: edit `GUIDES` in `scripts/build_guides.py`, then run `python3 scripts/build_guides.py .` (also rewrites `sitemap.xml`).
