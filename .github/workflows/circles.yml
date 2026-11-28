@@ -35,7 +35,7 @@ jobs:
       - name: Tests
         run: |
           python -m unittest discover -s circle
-          node --test telegram/test
+          node --test telegram/test/worker.test.mjs
       - name: Run circles
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -22,7 +22,7 @@
 
 ## Тести
 ```bash
-node --test telegram/test
+node --test telegram/test/worker.test.mjs
 python3 -m unittest discover -s circle
 ```
 Обидва набори запускаються і в GitHub Actions перед кожним прогоном кіл.
