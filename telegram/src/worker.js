@@ -12,16 +12,14 @@ const PKG = "[a-zA-Z][\\w]*(?:\\.[a-zA-Z_][\\w]*)+";
 const RE_APP = new RegExp(`^(${PKG})\\s*(.*)$`);
 const RE_FB = new RegExp(`^(${PKG})\\s*:\\s*(.+)$`, "s");
 
-export const HELP = `Commands:
-/join Your app name — get on the waitlist
-/status — your place or your circle
-/leave — leave the waitlist
+export const HELP = `Use the buttons below:
+📋 My status — days left and the feedback you still owe
+📲 All apps installed — confirm on check-in days
+💬 Send feedback — pick an app, then write what you found
+🛠 I fixed something — tell your testers what changed
+📦 Register my app — once, when your circle forms
 
-Inside a circle:
-/app your.package.name App Name — register your app (once)
-/feedback other.package.name: what you found
-/fixed your.package.name: what you changed
-/installed — all the circle's apps are still on my phone`;
+Typed commands work too: /join, /status, /app, /feedback, /fixed, /installed, and /leave to leave the waitlist.`;
 
 export function intro(env) {
   return `👋 Free testers for Google Play closed testing.
@@ -32,10 +30,7 @@ Fair play: for 14 days you keep the other members' apps installed, really use th
 
 How it works: ${env.SITE}circle.html
 
-To join, send:
-/join Your app name — a few words about it
-
-${HELP}`;
+To join, tap «Join the waitlist» below.`;
 }
 
 // GitHub markdown → readable plain text for Telegram.
@@ -162,21 +157,59 @@ async function circleOf(env, user) {
   return { issue, id, circle: await repoJson(env, `circles/${id}.json`) };
 }
 
+// ---------- buttons ----------
+
+// Reply-keyboard labels → the command they run. Commands that need text start a guided step.
+export const B = {
+  join: "✋ Join the waitlist", how: "❓ How it works",
+  status: "📋 My status", installed: "📲 All apps installed",
+  feedback: "💬 Send feedback", fixed: "🛠 I fixed something",
+  app: "📦 Register my app", help: "❓ Help",
+};
+const LABEL_CMD = { [B.join]: "join", [B.how]: "start", [B.status]: "status", [B.installed]: "installed",
+  [B.feedback]: "feedback", [B.fixed]: "fixed", [B.app]: "app", [B.help]: "help" };
+
+export function menu(user) {
+  const rows = user?.issue
+    ? [[B.status, B.installed], [B.feedback, B.fixed], [B.app, B.help]]
+    : [[B.join, B.how]];
+  return { keyboard: rows.map((r) => r.map((text) => ({ text }))), resize_keyboard: true, is_persistent: true };
+}
+
+const pickApps = (apps, prefix) => ({ inline_keyboard: apps.map(([pkg, a]) => [{ text: a.name || pkg, callback_data: `${prefix}:${pkg}`.slice(0, 64) }]) });
+const getAwait = async (env, chat) => JSON.parse((await env.USERS.get(`await:${chat}`)) || "null");
+const setAwait = (env, chat, v) => env.USERS.put(`await:${chat}`, JSON.stringify(v), { expirationTtl: 3600 });
+const clearAwait = (env, chat) => env.USERS.put(`await:${chat}`, "null", { expirationTtl: 60 });
+
+const ASK = {
+  join: "What's your app called? Send a few words in one message, e.g.\nHabit Hero — habit tracker with streaks",
+  app: "Send your package name and app name in one message, e.g.\ncom.example.habits Habit Hero",
+  feedback: (name) => `What did you find in ${name}? Send it as one message: a bug, something confusing, or what you liked.`,
+  fixed: (name) => `What did you change in ${name}? Send it as one message.`,
+};
+
 // ---------- handlers ----------
 
 export async function handleMessage(env, msg) {
   const chat = msg.chat.id;
   if (msg.chat.type !== "private") return say(env, chat, "Please message me in a private chat.");
-  const c = parseCommand(msg.text);
-  if (!c || c.cmd === "start" || c.cmd === "help") return say(env, chat, c?.cmd === "help" ? HELP : intro(env));
   let user = await getUser(env, chat);
+  const out = (text, extra = {}) => say(env, chat, text, { reply_markup: menu(user), ...extra });
+
+  const text = (msg.text || "").trim();
+  let c = LABEL_CMD[text] ? { cmd: LABEL_CMD[text], arg: "" } : parseCommand(text);
+  const pending = await getAwait(env, chat);
+  if (pending) await clearAwait(env, chat);
+  if (!c && pending) c = { cmd: pending.cmd, arg: pending.pkg ? `${pending.pkg}: ${text}` : text, guided: true };
+  if (!c || c.cmd === "start" || c.cmd === "help")
+    return out(c?.cmd === "help" ? HELP : intro(env));
 
   if (c.cmd === "join") {
     if (user?.issue) {
       const st = await gh(env, `/issues/${user.issue}`);
-      if (st.state === "open") return say(env, chat, "You're already on the list. /status shows where you are.");
+      if (st.state === "open") return out("You're already on the list. /status shows where you are.");
     }
-    if (!c.arg) return say(env, chat, "Send it with your app, e.g.\n/join Habit Hero — habit tracker with streaks");
+    if (!c.arg) { await setAwait(env, chat, { cmd: "join" }); return out(ASK.join); }
     user = { tg: user?.tg || newTgId(), issue: null };
     const app = c.arg.replace(/[<>]/g, "").slice(0, 200);
     const issue = await gh(env, "/issues", { method: "POST", body: JSON.stringify({
@@ -186,41 +219,56 @@ export async function handleMessage(env, msg) {
     }) });
     user.issue = issue.number;
     await putUser(env, chat, user);
-    return say(env, chat, `✅ You're on the waitlist as ${user.tg}. The bot will message you here with your place in line and when your circle starts.`);
+    return out(`✅ You're on the waitlist as ${user.tg}. The bot will message you here with your place in line and when your circle starts.`);
   }
 
-  if (!user?.issue) return say(env, chat, "You're not on the waitlist yet. Send /join Your app name");
+  if (!user?.issue) return out("You're not on the waitlist yet. Tap «Join the waitlist» below.");
 
   if (c.cmd === "leave") {
     const info = await circleOf(env, user);
-    if (info?.id) return say(env, chat, `You're already in circle ${info.id}. Please stay until the 14 days end — others count on you.`);
+    if (info?.id) return out(`You're already in circle ${info.id}. Please stay until the 14 days end — others count on you.`);
     await gh(env, `/issues/${user.issue}`, { method: "PATCH", body: JSON.stringify({ state: "closed" }) });
-    await putUser(env, chat, { ...user, issue: null });
-    return say(env, chat, "Done — you left the waitlist. /join any time to come back.");
+    user = { ...user, issue: null };
+    await putUser(env, chat, user);
+    return out("Done — you left the waitlist. Tap «Join the waitlist» any time to come back.");
   }
 
   if (c.cmd === "status") {
     const info = await circleOf(env, user);
-    if (info?.id) return say(env, chat, circleStatus(user.tg, info.id, info.circle, env.SITE));
-    if (info?.issue?.state !== "open") return say(env, chat, "You're not on the waitlist. /join to sign up.");
+    if (info?.id) return out(circleStatus(user.tg, info.id, info.circle, env.SITE));
+    if (info?.issue?.state !== "open") return out("You're not on the waitlist. Tap «Join the waitlist» to sign up.");
     const s = await repoJson(env, "circles/status.json").catch(() => null);
-    return say(env, chat, `You're on the waitlist.${s ? ` ${s.waiting} of ${s.size} developers are waiting.` : ""} I'll message you when your circle starts.`);
+    return out(`You're on the waitlist.${s ? ` ${s.waiting} of ${s.size} developers are waiting.` : ""} I'll message you when your circle starts.`);
   }
 
   if (c.cmd === "installed") return checkin(env, chat, user, !/^(no|removed)\b/i.test(c.arg));
 
   if (["app", "feedback", "fixed"].includes(c.cmd)) {
-    const r = circleLine(c.cmd, c.arg);
-    if (r.error) return say(env, chat, r.error);
     const info = await circleOf(env, user);
-    if (!info?.id) return say(env, chat, "You're not in a circle yet — I'll message you when it starts.");
-    if (info.circle.status === "done") return say(env, chat, `Circle ${info.id} has finished.`);
+    if (!info?.id) return out("You're not in a circle yet — I'll message you when it starts.");
+    if (info.circle.status === "done") return out(`Circle ${info.id} has finished.`);
+    if (!c.arg) return guide(env, chat, user, c.cmd, info, out);
+    const r = circleLine(c.cmd, c.arg);
+    if (r.error) return out(c.guided && c.cmd === "app" ? `That doesn't look like a package name. ${ASK.app}` : r.error);
     await gh(env, `/issues/${info.circle.tracking_issue}/comments`, { method: "POST",
       body: JSON.stringify({ body: `${r.line}\n\n<!-- tg:${user.tg} -->` }) });
-    return say(env, chat, `✓ Posted to circle ${info.id}. Live page: ${env.SITE}circles/${info.id}.html`);
+    return out(`✓ Posted to circle ${info.id}. Live page: ${env.SITE}circles/${info.id}.html`);
   }
 
-  return say(env, chat, HELP);
+  return out(HELP);
+}
+
+// A button (or a bare /app, /feedback, /fixed) starts a step: pick the app, then send one message.
+async function guide(env, chat, user, cmd, info, out) {
+  const apps = Object.entries(info.circle.apps || {});
+  if (cmd === "app") { await setAwait(env, chat, { cmd: "app" }); return out(ASK.app); }
+  const list = cmd === "feedback" ? apps.filter(([, a]) => a.owner !== user.tg) : apps.filter(([, a]) => a.owner === user.tg);
+  if (!list.length) return out(cmd === "feedback" ? "No other apps are registered in your circle yet." : "Register your app first: tap «Register my app».");
+  if (list.length === 1) {
+    await setAwait(env, chat, { cmd, pkg: list[0][0] });
+    return out(ASK[cmd](list[0][1].name || list[0][0]));
+  }
+  return say(env, chat, cmd === "feedback" ? "Which app?" : "Which of your apps?", { reply_markup: pickApps(list, cmd === "feedback" ? "fb" : "fx") });
 }
 
 // "Are all apps still installed?" — from /installed or the check-in buttons; recorded in the circle issue.
@@ -231,16 +279,23 @@ async function checkin(env, chat, user, ok) {
     body: JSON.stringify({ body: `installed: ${ok ? "yes" : "no"}\n\n<!-- tg:${user.tg} -->` }) });
   const page = `${env.SITE}circles/${info.id}.html`;
   return say(env, chat, ok
-    ? `✓ Noted, thanks. Keep them installed until day 14. /status shows how many days are left.`
-    : `Noted. Please reinstall it today: open its Opt in link on ${page}, install it from Play, then send /installed. The test only counts while testers keep the apps.`);
+    ? `✓ Noted, thanks. Keep them installed until day 14. «My status» shows how many days are left.`
+    : `Noted. Please reinstall it today: open its Opt in link on ${page}, install it from Play, then tap «All apps installed».`);
 }
 
 export async function handleCallback(env, q) {
   await tg(env, "answerCallbackQuery", { callback_query_id: q.id });
   const chat = q.message?.chat?.id;
-  if (!chat || !/^ci:(yes|no)$/.test(q.data || "")) return;
+  const m = /^(ci|fb|fx):(.+)$/.exec(q.data || "");
+  if (!chat || !m) return;
   await tg(env, "editMessageReplyMarkup", { chat_id: chat, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
-  return checkin(env, chat, await getUser(env, chat), q.data === "ci:yes");
+  const user = await getUser(env, chat);
+  if (m[1] === "ci") return checkin(env, chat, user, m[2] === "yes");
+  const cmd = m[1] === "fb" ? "feedback" : "fixed";
+  const info = user?.issue ? await circleOf(env, user) : null;
+  const name = info?.circle?.apps?.[m[2]]?.name || m[2];
+  await setAwait(env, chat, { cmd, pkg: m[2] });
+  return say(env, chat, ASK[cmd](name));
 }
 
 export const COMMANDS = [
@@ -267,7 +322,7 @@ export async function handleNotify(env, body) {
   const chat = await env.USERS.get(`tg:${body.to}`);
   if (!chat) return false;
   if (body.buttons === "checkin") await say(env, chat, plain(body.text), { reply_markup: CHECKIN_KEYBOARD });
-  else await say(env, chat, `${plain(body.text)}\n\n—\nIn Telegram use /app, /feedback and /fixed here instead of posting on GitHub.`);
+  else await say(env, chat, `${plain(body.text)}\n\n—\nIn Telegram, use the buttons below (or /app, /feedback, /fixed) instead of posting on GitHub.`);
   return true;
 }
 

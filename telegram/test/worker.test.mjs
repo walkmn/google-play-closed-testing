@@ -1,7 +1,7 @@
 // Run: node --test telegram/test/worker.test.mjs
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import worker, { circleLine, circleStatus, parseCommand, plain } from "../src/worker.js";
+import worker, { B, circleLine, circleStatus, parseCommand, plain } from "../src/worker.js";
 
 let calls, issues, files, kv, env;
 
@@ -62,7 +62,7 @@ test("/start explains, /join creates a marked waitlist issue once", async () => 
   await tgPost("/start");
   assert.match(replies()[0], /Free testers/);
   await tgPost("/join");
-  assert.match(replies()[1], /Send it with your app/);
+  assert.match(replies()[1], /What's your app called/);
   await tgPost("/join Habit Hero <b>x</b>");
   const created = calls.find((c) => c.url.endsWith("/issues") && c.method === "POST").body;
   assert.deepEqual(created.labels, ["circle-waitlist"]);
@@ -109,7 +109,7 @@ test("/notify forwards plain text to the member and needs the secret", async () 
   assert.equal((await send("Bearer N", "tg_unknown")).status, 404);
   assert.equal((await send("Bearer N", tg)).status, 200);
   assert.match(replies().at(-1), /^Testing circle c001\nDo this now/);
-  assert.match(replies().at(-1), /use \/app, \/feedback and \/fixed/);
+  assert.match(replies().at(-1), /use the buttons below/);
 });
 
 const DAYMS = 864e5;
@@ -166,4 +166,45 @@ test("webhook and command menu are upgraded once", async () => {
   assert.deepEqual(hooks[0].body.allowed_updates, ["message", "callback_query"]);
   assert.equal(hooks[0].body.url, "https://w/telegram");
   assert.ok(calls.find((c) => c.url.endsWith("setMyCommands")).body.commands.some((c) => c.command === "installed"));
+});
+
+const sent = () => calls.filter((c) => c.url.includes("sendMessage")).at(-1).body;
+const comments50 = () => calls.filter((c) => c.url.endsWith("/issues/50/comments")).map((c) => c.body.body);
+
+test("keyboard: join button before signing up, circle buttons after", async () => {
+  await tgPost("/start");
+  assert.deepEqual(sent().reply_markup.keyboard.flat().map((b) => b.text), [B.join, B.how]);
+  await tgPost(B.join);
+  assert.match(sent().text, /What's your app called/);
+  await tgPost("Habit Hero — habit tracker");
+  assert.match(sent().text, /You're on the waitlist/);
+  const created = calls.find((c) => c.url.endsWith("/issues") && c.method === "POST").body;
+  assert.match(created.body, /Habit Hero — habit tracker/);
+  assert.ok(sent().reply_markup.keyboard.flat().some((b) => b.text === B.feedback));
+  await tgPost("just chatting");
+  assert.match(sent().text, /Free testers/);  // the step was used up, plain text gets the intro again
+});
+
+test("guided feedback: pick an app with a button, then one message", async () => {
+  await tgPost("/join Habit Hero");
+  const user = JSON.parse(kv.m.get("chat:7"));
+  issues[user.issue].labels = [{ name: "cohort-c001" }];
+  files["circles/c001.json"] = runningCircle(user.tg);
+  await tgPost(B.feedback);
+  const pick = sent().reply_markup.inline_keyboard.flat();
+  assert.deepEqual(pick.map((b) => b.callback_data), ["fb:com.ann.a", "fb:com.bob.b"]);
+  await worker.fetch(new Request("https://w/telegram", { method: "POST", headers: { "X-Telegram-Bot-Api-Secret-Token": "W" },
+    body: JSON.stringify({ callback_query: { id: "q2", data: "fb:com.bob.b", message: { message_id: 5, chat: { id: 7 } } } }) }), env);
+  assert.match(sent().text, /What did you find in Bob App/);
+  await tgPost("Crashes when I rotate\nthe screen");
+  assert.equal(comments50().at(-1), `feedback com.bob.b: Crashes when I rotate the screen\n\n<!-- tg:${user.tg} -->`);
+  await tgPost(B.fixed);  // one own app → straight to the question
+  assert.match(sent().text, /What did you change in Mine/);
+  await tgPost("Fixed the rotation crash");
+  assert.match(comments50().at(-1), /^fixed com\.me\.app: Fixed the rotation crash/);
+  await tgPost(B.app);
+  await tgPost("not a package");
+  assert.match(sent().text, /doesn't look like a package name/);
+  await tgPost(B.installed);
+  assert.match(comments50().at(-1), /^installed: yes/);
 });
