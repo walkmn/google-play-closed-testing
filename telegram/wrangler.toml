@@ -1,0 +1,12 @@
+name = "circle-telegram-bot"
+main = "src/worker.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+REPO = "walkmn/google-play-closed-testing"
+SITE = "https://walkmn.github.io/google-play-closed-testing/"
+
+# Created by setup (see docs/telegram.md); replace the id with yours.
+[[kv_namespaces]]
+binding = "USERS"
+id = "REPLACE_WITH_KV_ID"

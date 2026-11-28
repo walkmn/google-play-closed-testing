@@ -34,3 +34,5 @@ python3 -m unittest discover -s circle                              # tests
 ```
 
 `sync` writes `circles/<id>.html` (noindex) and `circles/<id>-feedback/<package>.json`; commit and push to publish. Members import their file on the Test tracker tab ("Import circle feedback").
+
+Telegram sign-up bot (no GitHub account needed): `telegram/` — setup in `docs/telegram.md`, one script: `./telegram/setup.sh`.

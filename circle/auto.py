@@ -13,6 +13,8 @@ Lifecycle of a circle:
 from __future__ import annotations
 
 import argparse
+import os
+import urllib.request
 import json
 import re
 import sys
@@ -76,7 +78,7 @@ def msg_circle(cid: str, members: list[str], cfg: dict) -> str:
             f"- Fixed something? `fixed your.package.name: what you changed`\n"
             f"- Don't leave the group until you have production access.\n\n"
             f"Everything is automatic: the page updates after each comment, reminders come here.\n\n"
-            + " ".join(f"@{m}" for m in members))
+            + " ".join(C.mention(m) for m in members))
 
 
 HINT = ("🤖 I couldn't read a command in this comment. Use one per line:\n"
@@ -137,9 +139,9 @@ def plan(cfg: dict, circles: list[dict], waitlist: list[dict], comments: dict[in
                        and m.group(2) not in parsed["apps"]]
             if bad or unknown or (com["user"] not in members and LOOKS_LIKE_CMD.match(com["body"])):
                 body = HINT if com["user"] in members else (
-                    f"@{com['user']} this circle is already full — join the waitlist for the next one: {C.SITE}circle.html")
+                    f"{C.mention(com['user'])} this circle is already full — join the waitlist for the next one: {C.SITE}circle.html")
                 acts.append({"type": "comment", "issue": issue,
-                             "body": (f"@{com['user']} " + body) if com["user"] in members else body})
+                             "body": (f"{C.mention(com['user'])} " + body) if com["user"] in members else body})
             c["hinted"].append(com.get("id"))
 
         if c["status"] == "forming":
@@ -149,7 +151,7 @@ def plan(cfg: dict, circles: list[dict], waitlist: list[dict], comments: dict[in
             if (not missing) or (age >= cfg["start_after"] and len(parsed["apps"]) >= 2):
                 c["status"], c["start_date"] = "running", today.isoformat()
                 note = "" if not missing else (
-                    "\n\nNot posted yet: " + " ".join(f"@{m}" for m in missing)
+                    "\n\nNot posted yet: " + " ".join(C.mention(m) for m in missing)
                     + " — you can still add your app, but your 14 days with the group will be shorter.")
                 acts.append({"type": "comment", "issue": issue,
                              "body": f"🚀 **Day 1 of 14 starts today.** {len(parsed['apps'])} apps are in. "
@@ -159,7 +161,7 @@ def plan(cfg: dict, circles: list[dict], waitlist: list[dict], comments: dict[in
                 c["reminded"].append("apps")
                 acts.append({"type": "comment", "issue": issue,
                              "body": "⏰ Still waiting for your app line (`app: your.package.name App Name`): "
-                                     + " ".join(f"@{m}" for m in missing)})
+                                     + " ".join(C.mention(m) for m in missing)})
 
         if c["status"] == "running":
             day = C.day_of(c, today) or 1
@@ -172,7 +174,7 @@ def plan(cfg: dict, circles: list[dict], waitlist: list[dict], comments: dict[in
                         acts.append({"type": "comment", "issue": issue,
                                      "body": f"⏰ Day {day} of 14. These members have apps with fewer than "
                                              f"{C.MIN_FEEDBACK} reports — please open them and post feedback:\n"
-                                             + "\n".join(f"- @{u}: {n} app(s)" for u, n in lag.items())})
+                                             + "\n".join(f"- {C.mention(u)}: {n} app(s)" for u, n in lag.items())})
             if started > C.DAYS:
                 c["status"] = "done"
                 napps = max(1, len(parsed["apps"]))
@@ -181,7 +183,7 @@ def plan(cfg: dict, circles: list[dict], waitlist: list[dict], comments: dict[in
                          "", "Your feedback file for the tracker (Test tracker → Import circle feedback):"]
                 for pkg, a in sorted(parsed["apps"].items()):
                     n = sum(1 for f in parsed["feedback"] if f["package"] == pkg)
-                    lines.append(f"- @{a['owner']} **{a['name']}**: {n} reports — "
+                    lines.append(f"- {C.mention(a['owner'])} **{a['name']}**: {n} reports — "
                                  f"{C.SITE}circles/{c['id']}-feedback/{pkg}.json")
                 lines += ["", "Draft your answers with the tracker: " + C.SITE,
                           "Please stay in the group until you get production access. Good luck! 🍀"]
@@ -212,11 +214,39 @@ def fetch_waitlist_all() -> list[dict]:
 
 def fetch_comments(issue: int) -> list[dict]:
     data = json.loads(C.gh("api", "--paginate", f"repos/{C.REPO}/issues/{issue}/comments"))
-    return [{"id": x["id"], "user": x["user"]["login"], "created_at": x["created_at"], "body": x["body"] or ""}
+    return [{"id": x["id"], "user": C.resolve_user(x["user"]["login"], x["body"]), "created_at": x["created_at"], "body": x["body"] or ""}
             for x in data]
 
 
-def execute(acts: list[dict], circles: list[dict], cfg: dict, today: date, dry: bool) -> None:
+def tg_recipients(issue: int, body: str, circles: list[dict], waitlist: list[dict]) -> list[str]:
+    """Telegram members who should get a copy of a comment posted on `issue`."""
+    for c in circles:
+        if c.get("tracking_issue") == issue:
+            tg = [m["github"] for m in c["members"] if C.is_tg(m["github"])]
+            named = [m for m in tg if m in body]
+            return named or tg  # circle-wide message → everyone; addressed one → only them
+    owners = [i["user"] for i in waitlist if i["number"] == issue]
+    owners += [m["github"] for c in circles for m in c["members"] if m["issue"] == issue]
+    return sorted({u for u in owners if C.is_tg(u)})
+
+
+def notify(users: list[str], text: str) -> None:
+    """Forward a bot message to Telegram members through the Worker (no-op when not configured)."""
+    url, secret = os.environ.get("TG_NOTIFY_URL"), os.environ.get("TG_NOTIFY_SECRET")
+    if not (url and secret and users):
+        return
+    for u in users:
+        req = urllib.request.Request(url, data=json.dumps({"to": u, "text": text}).encode(),
+                                     headers={"Content-Type": "application/json", "Authorization": f"Bearer {secret}"})
+        try:
+            urllib.request.urlopen(req, timeout=15).read()
+        except Exception as exc:  # a Telegram hiccup must not stop the circle run
+            print(f"notify {u} failed: {exc}")
+
+
+def execute(acts: list[dict], circles: list[dict], cfg: dict, today: date, dry: bool,
+            waitlist: list[dict] | None = None) -> None:
+    waitlist = waitlist or []
     for a in acts:
         if dry:
             print(json.dumps({k: (v if k != "members" else [m["user"] for m in v]) for k, v in a.items()},
@@ -228,6 +258,7 @@ def execute(acts: list[dict], circles: list[dict], cfg: dict, today: date, dry: 
             continue
         if a["type"] == "comment":
             C.gh("issue", "comment", str(a["issue"]), "-R", C.REPO, "--body", a["body"])
+            notify(tg_recipients(a["issue"], a["body"], circles, waitlist), a["body"])
         elif a["type"] == "label":
             for lab in a["add"]:
                 C.gh("label", "create", lab, "-R", C.REPO, "--force", "--color", "0b7a53")
@@ -248,6 +279,7 @@ def execute(acts: list[dict], circles: list[dict], cfg: dict, today: date, dry: 
                             "group_url": cfg["group_url"], "tracking_issue": num, "start_date": None,
                             "members": [{"github": i["user"], "issue": i["number"]} for i in a["members"]],
                             "reminded": [], "hinted": []})
+            notify([i["user"] for i in a["members"] if C.is_tg(i["user"])], a["body"])
 
 
 def write_outputs(circles: list[dict], comments: dict[int, list[dict]], status: dict, today: date) -> None:
@@ -285,7 +317,7 @@ def main(argv=None) -> None:
     if not cfg["group_url"]:
         print("config.json: group_url is empty — circles will not be formed until it is set.")
     acts = plan(cfg, circles, waitlist, comments, today)
-    execute(acts, circles, cfg, today, args.dry_run)
+    execute(acts, circles, cfg, today, args.dry_run, waitlist)
     print(f"{len(acts)} action(s); waitlist {len(waitlist)}; circles {len(circles)}")
     if not args.dry_run:
         live = [c for c in circles if c["id"] not in done_before]

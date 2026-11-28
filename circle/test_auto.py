@@ -120,5 +120,36 @@ class LifecycleTests(unittest.TestCase):
         self.assertIn("circle.html", acts[0]["body"])
 
 
+class TelegramTests(unittest.TestCase):
+    def test_marker_trusted_only_from_bridge(self):
+        body = "app: com.x.y X\n<!-- tg:tg_ab12 -->"
+        self.assertEqual(auto.C.resolve_user("walkmn", body), "tg_ab12")
+        self.assertEqual(auto.C.resolve_user("mallory", body), "mallory")
+        self.assertEqual(auto.C.resolve_user("walkmn", "app: com.x.y X"), "walkmn")
+
+    def test_mentions_have_no_at_for_telegram(self):
+        self.assertEqual(auto.C.mention("ann"), "@ann")
+        self.assertEqual(auto.C.mention("tg_ab12"), "tg_ab12")
+
+    def test_recipients(self):
+        c = circle_state()
+        c["members"][1]["github"] = "tg_b0b"
+        c["members"][2]["github"] = "tg_ca7"
+        wl_ = [wl(9, "tg_new"), wl(8, "eve")]
+        self.assertEqual(auto.tg_recipients(50, "Day 1 starts", [c], wl_), ["tg_b0b", "tg_ca7"])
+        self.assertEqual(auto.tg_recipients(50, "- tg_ca7: 2 app(s)", [c], wl_), ["tg_ca7"])
+        self.assertEqual(auto.tg_recipients(9, "welcome", [c], wl_), ["tg_new"])
+        self.assertEqual(auto.tg_recipients(2, "your circle is ready", [c], wl_), ["tg_b0b"])
+        self.assertEqual(auto.tg_recipients(8, "welcome", [c], wl_), [])
+
+    def test_telegram_member_takes_part_and_is_named_without_at(self):
+        c = circle_state("running", "2026-12-01")
+        c["members"][1]["github"] = "tg_b0b"
+        cm = [com(1, "ann", "app: com.ann.a Ann"), com(2, "tg_b0b", "app: com.bob.b Bob")]
+        acts = auto.plan(CFG, [c], [], {50: cm}, date(2026, 12, 5))
+        self.assertIn("- tg_b0b:", acts[0]["body"])
+        self.assertNotIn("@tg_b0b", acts[0]["body"])
+
+
 if __name__ == "__main__":
     unittest.main()

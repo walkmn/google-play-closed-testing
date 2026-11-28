@@ -24,6 +24,24 @@ from html import escape
 from pathlib import Path
 
 REPO = "walkmn/google-play-closed-testing"
+# Telegram members: the Telegram bridge posts on GitHub as BRIDGE with a hidden marker.
+# Markers are trusted only from that account, so nobody else can speak for a Telegram member.
+BRIDGE = "walkmn"
+TG_MARK = re.compile(r"<!--\s*tg:(tg_[a-z0-9]+)\s*-->")
+
+
+def resolve_user(login: str, body: str | None) -> str:
+    m = TG_MARK.search(body or "")
+    return m.group(1) if m and login == BRIDGE else login
+
+
+def is_tg(user: str) -> bool:
+    return user.startswith("tg_")
+
+
+def mention(user: str) -> str:
+    """GitHub @mention for GitHub users; Telegram members are named without @ (no stray pings)."""
+    return user if is_tg(user) else f"@{user}"
 ROOT = Path(__file__).resolve().parent.parent
 CIRCLES = ROOT / "circles"
 SITE = "https://walkmn.github.io/google-play-closed-testing/"
@@ -115,7 +133,7 @@ def render_page(cohort: dict, parsed: dict, today: date) -> str:
     issue_url = f"https://github.com/{REPO}/issues/{cohort['tracking_issue']}"
     apps_rows = "".join(
         f"<tr><td><b>{escape(a['name'])}</b><br><span class='muted'>{escape(pkg)}</span></td>"
-        f"<td>@{escape(a['owner'])}</td>"
+        f"<td>{escape(mention(a['owner']))}</td>"
         f"<td><a href='https://play.google.com/apps/testing/{escape(pkg)}'>Opt in</a> · "
         f"<a href='https://play.google.com/store/apps/details?id={escape(pkg)}'>Install</a></td>"
         f"<td>{sum(1 for f in parsed['feedback'] if f['package'] == pkg)}</td></tr>"
@@ -132,7 +150,7 @@ def render_page(cohort: dict, parsed: dict, today: date) -> str:
             else:
                 n = table[m].get(p, 0)
                 cells += f"<td class='{'ok' if n >= MIN_FEEDBACK else 'low'}'>{n}</td>"
-        rows += f"<tr><th>@{escape(m)}</th>{cells}</tr>"
+        rows += f"<tr><th>{escape(mention(m))}</th>{cells}</tr>"
     group = cohort.get("group_url") or "#"
     day_txt = f"Day {day} of {DAYS}" if day else "Starts when all apps are listed"
     return f"""<!doctype html>
@@ -184,14 +202,14 @@ def gh(*args: str, input: str | None = None) -> str:
 
 def fetch_waitlist() -> list[dict]:
     data = json.loads(gh("issue", "list", "-R", REPO, "--label", "circle-waitlist", "--state", "open",
-                         "--limit", "200", "--json", "number,title,author,createdAt,labels"))
-    return [{"number": i["number"], "title": i["title"], "user": i["author"]["login"],
+                         "--limit", "200", "--json", "number,title,author,createdAt,labels,body"))
+    return [{"number": i["number"], "title": i["title"], "user": resolve_user(i["author"]["login"], i.get("body")),
              "created_at": i["createdAt"], "labels": [l["name"] for l in i["labels"]]} for i in data]
 
 
 def fetch_comments(issue: int) -> list[dict]:
     data = json.loads(gh("api", "--paginate", f"repos/{REPO}/issues/{issue}/comments"))
-    return [{"user": c["user"]["login"], "created_at": c["created_at"], "body": c["body"] or ""} for c in data]
+    return [{"user": resolve_user(c["user"]["login"], c["body"]), "created_at": c["created_at"], "body": c["body"] or ""} for c in data]
 
 
 def load(cid: str) -> dict:
@@ -210,7 +228,7 @@ def cmd_waitlist(_a) -> None:
     items = pick_waitlist(fetch_waitlist(), 10_000)
     print(f"Waiting: {len(items)}")
     for i in items:
-        print(f"  #{i['number']}  {i['created_at'][:10]}  @{i['user']}  {i['title']}")
+        print(f"  #{i['number']}  {i['created_at'][:10]}  {mention(i['user'])}  {i['title']}")
 
 
 def cmd_new(a) -> None:
@@ -227,7 +245,7 @@ def cmd_new(a) -> None:
             f"3. Reply here: `app: your.package.name App Name`\n"
             f"4. Opt in to every app, use them, and post `feedback the.package.name: …` "
             f"(at least {MIN_FEEDBACK} per app).\n\n"
-            + " ".join(f"@{i['user']}" for i in chosen))
+            + " ".join(mention(i["user"]) for i in chosen))
     url = gh("issue", "create", "-R", REPO, "--title", f"Circle {a.id}", "--body", body).strip()
     tracking = int(url.rstrip("/").split("/")[-1])
     gh("label", "create", f"cohort-{a.id}", "-R", REPO, "--color", "0b7a53", "--force")
@@ -269,11 +287,11 @@ def cmd_status(a) -> None:
     if missing_app:
         print("  No app posted yet: " + ", ".join("@" + m for m in missing_app))
     for user, short in sorted(lag.items(), key=lambda kv: -kv[1]):
-        print(f"  @{user}: fewer than {MIN_FEEDBACK} reports on {short} app(s)")
+        print(f"  {mention(user)}: fewer than {MIN_FEEDBACK} reports on {short} app(s)")
     if a.remind and (lag or missing_app):
         lines = [f"Reminder for circle **{cohort['id']}** — please catch up:"]
-        lines += [f"- @{m}: post your `app:` line" for m in missing_app]
-        lines += [f"- @{u}: {s} app(s) still need {MIN_FEEDBACK}+ reports" for u, s in lag.items()]
+        lines += [f"- {mention(m)}: post your `app:` line" for m in missing_app]
+        lines += [f"- {mention(u)}: {s} app(s) still need {MIN_FEEDBACK}+ reports" for u, s in lag.items()]
         gh("issue", "comment", str(cohort["tracking_issue"]), "-R", REPO, "--body", "\n".join(lines))
         print("Reminder posted.")
 
