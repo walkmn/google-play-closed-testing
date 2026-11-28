@@ -237,7 +237,8 @@ def notify(users: list[str], text: str) -> None:
         return
     for u in users:
         req = urllib.request.Request(url, data=json.dumps({"to": u, "text": text}).encode(),
-                                     headers={"Content-Type": "application/json", "Authorization": f"Bearer {secret}"})
+                                     headers={"Content-Type": "application/json", "Authorization": f"Bearer {secret}",
+                                              "User-Agent": "circle-bot/1.0 (+github.com/walkmn/google-play-closed-testing)"})
         try:
             urllib.request.urlopen(req, timeout=15).read()
         except Exception as exc:  # a Telegram hiccup must not stop the circle run
