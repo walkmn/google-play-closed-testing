@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 REPO="walkmn/google-play-closed-testing"
-W="npx --yes wrangler@3"
+W="npx --yes wrangler@4"
 
 echo "1/6  Cloudflare login (a browser window opens)…"
 $W whoami >/dev/null 2>&1 || $W login
@@ -21,8 +21,20 @@ else
 fi
 
 echo "3/6  Secrets"
-read -rsp "Telegram bot token from @BotFather: " BOT; echo
-read -rsp "GitHub fine-grained token (Issues: read & write, Contents: read, only this repo): " GHT; echo
+clean() { printf %s "$1" | tr -d '[:space:]'; }
+while :; do
+  read -rsp "Telegram bot token from @BotFather: " BOT; echo
+  BOT=$(clean "$BOT"); BOT=${BOT#bot}
+  if curl -fsS "https://api.telegram.org/bot$BOT/getMe" >/dev/null 2>&1; then echo "   ✓ bot token works"; break; fi
+  echo "   ✗ Telegram doesn't accept this token. Copy it again from @BotFather (/mybots → your bot → API Token)."
+done
+while :; do
+  read -rsp "GitHub fine-grained token (Issues: read & write, Contents: read, only this repo): " GHT; echo
+  GHT=$(clean "$GHT")
+  code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GHT" "https://api.github.com/repos/$REPO/issues?per_page=1")
+  if [[ "$code" == 200 ]]; then echo "   ✓ GitHub token works"; break; fi
+  echo "   ✗ GitHub answered $code. Check the token has access to $REPO with Issues: Read and write."
+done
 WEBHOOK_SECRET=$(openssl rand -hex 24)
 NOTIFY_SECRET=$(openssl rand -hex 24)
 printf %s "$BOT" | $W secret put BOT_TOKEN >/dev/null

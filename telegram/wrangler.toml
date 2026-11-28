@@ -9,4 +9,4 @@ SITE = "https://walkmn.github.io/google-play-closed-testing/"
 # Created by setup (see docs/telegram.md); replace the id with yours.
 [[kv_namespaces]]
 binding = "USERS"
-id = "REPLACE_WITH_KV_ID"
+id = "9a466c7369b34937a94966f686bc9f4b"
