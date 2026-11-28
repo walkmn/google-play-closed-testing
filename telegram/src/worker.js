@@ -44,6 +44,9 @@ export function plain(md) {
     .replace(/^#{1,6}\s+/gm, "")
     .replace(/\*\*(.+?)\*\*/g, "$1")
     .replace(/`([^`]+)`/g, "$1")
+    .replace(/Just close this issue\./g, "Send /leave.")
+    .replace(/Reply in this issue with one line:\s*\n\s*app: your\.package\.name Your App Name/g,
+      "Send me: /app your.package.name Your App Name")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }

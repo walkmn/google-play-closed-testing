@@ -48,6 +48,8 @@ test("parsing helpers", () => {
   assert.deepEqual(circleLine("feedback", "com.a.b: crash\non rotate"), { line: "feedback com.a.b: crash on rotate" });
   assert.ok(circleLine("fixed", "com.a.b crash").error);
   assert.equal(plain("# Title\n**bold** `code`\n<!-- tg:tg_1 -->"), "Title\nbold code");
+  assert.equal(plain("Changed your mind? Just close this issue."), "Changed your mind? Send /leave.");
+  assert.match(plain("3. **Reply in this issue** with one line:\n   `app: your.package.name Your App Name`"), /Send me: \/app your.package.name/);
 });
 
 test("rejects webhook without the secret", async () => {

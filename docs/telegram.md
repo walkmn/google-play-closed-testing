@@ -26,3 +26,16 @@ node --test telegram/test/worker.test.mjs
 python3 -m unittest discover -s circle
 ```
 Обидва набори запускаються і в GitHub Actions перед кожним прогоном кіл.
+
+## Профіль бота (у @BotFather → /mybots → ClosedTestingCircleBot → Edit Bot)
+- **Edit Botpic:** `telegram/bot-avatar.png` (640×640, та сама іконка, що й на сайті).
+- **Edit About** (≤ 120 символів, видно в профілі й при пересиланні):
+  > Free testers for Google Play closed testing: 15 indie devs test each other's apps for 14 days.
+- **Edit Description** (≤ 512 символів, видно в порожньому чаті до /start):
+  > Need 12 testers for Google Play closed testing?
+  >
+  > Join a free mutual testing circle: about 15 indie developers opt in to each other's apps, really use them for 14 days and send feedback — real testers plus honest evidence for your production access application.
+  >
+  > Fully automatic. No payments, no fake installs.
+  >
+  > Press Start, then send /join Your app name.
