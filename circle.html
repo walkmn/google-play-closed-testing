@@ -15,19 +15,13 @@
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0b7a53">
-<link rel="stylesheet" href="guides/guide.css">
-<style>
-.count{display:flex;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;padding:18px 20px;margin:26px 0}
-.count b{font-size:2.4rem;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
-.count .bar{flex:1;height:8px;margin-top:8px;background:var(--line);border-radius:99px;overflow:hidden}
-.count .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:99px;transition:width .6s}
-.steps{counter-reset:s;list-style:none;padding:0}
-.steps li{counter-increment:s;position:relative;padding:0 0 14px 44px}
-.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:.9rem}
-code{background:var(--surface);border:1px solid var(--line);padding:1px 5px;border-radius:5px;font-size:.9em}
-.cta{text-align:center;margin:34px 0}
-</style>
+<meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f3f0" media="(prefers-color-scheme: light)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Public+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="ui-kit.css">
+<link rel="stylesheet" href="site.css">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -91,67 +85,82 @@ code{background:var(--surface);border:1px solid var(--line);padding:1px 5px;bord
 <script data-goatcounter="https://ognarik.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<main class="wrap">
-<a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28"> Closed Testing Tracker</a>
-<h1>Free testers for Google Play closed testing</h1>
-<p>Join a <b>mutual testing circle</b>: about 15 indie developers who all need the same thing — 12 real testers for 14 days. Everyone opts in to everyone's app, really uses it, and sends feedback. You get your testers <i>and</i> honest evidence for the production access application.</p>
-
-<div class="count" aria-live="polite">
-  <b id="waiting">–</b>
-  <div style="flex:1"><div id="countText">developers waiting for the next circle</div><div class="bar"><i id="countBar"></i></div></div>
+<div class="wrap">
+<div class="topbar">
+  <a class="brand ui-dim ui-focus" href="./"><img src="favicon.svg" alt="" width="28" height="28">Closed Testing Tracker</a>
+  <div class="toplinks"><a class="ui-dim ui-focus" href="circle.html" aria-current="page">Testing circles</a><a class="opt ui-dim ui-focus" href="./#guides">Guides</a><a class="opt ui-dim ui-focus" href="./#tracker">Tracker</a></div>
 </div>
 
-<div class="cta"><a class="btn" href="https://t.me/ClosedTestingCircleBot" data-goatcounter-click="join-tg-circlepage">Join via Telegram</a> <a class="btn ghost" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" data-goatcounter-click="join-circle-circlepage">Join via GitHub</a><br><span class="meta">Takes 30 seconds · Telegram: everything happens in the bot · GitHub: in issues</span></div>
+<header class="hero">
+  <h1>Free testers for Google Play closed testing</h1>
+  <p class="sub">About 15 indie developers who all need 12 testers for 14 days opt in to each other's apps, really use them and send feedback. You get your testers and honest evidence for the production access application.</p>
+  <div class="actions">
+    <a class="btn ui-press ui-focus" href="https://t.me/ClosedTestingCircleBot" data-goatcounter-click="join-tg-circlepage">Join via Telegram</a>
+    <a class="btn ghost ui-press ui-press--on-dark ui-focus" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" data-goatcounter-click="join-circle-circlepage">Join via GitHub</a>
+  </div>
+  <p class="note">In Telegram everything happens in the bot. On GitHub it happens in issues.</p>
+  <div class="waiting" aria-live="polite"><b id="waiting">–</b><span id="countText">developers waiting for the next circle</span></div>
+  <div class="bar"><i id="countBar" style="width:0"></i></div>
+</header>
 
-<h2>How it works</h2>
-<ol class="steps">
-<li><b>Sign up.</b> In Telegram send <code>/join Your app name</code> to the bot, or fill in the one-line GitHub form. A bot replies with your place in the line.</li>
-<li><b>Circle forms automatically.</b> When 15 developers are waiting (or 14 who have waited a week), the bot opens a circle issue and notifies everyone.</li>
-<li><b>5-minute setup.</b> Join the circle's Google Group, add the group as testers of your closed track in Play Console, and post one line: <code>app: your.package.name App Name</code>.</li>
-<li><b>14 days of testing.</b> Day 1 starts when everyone has posted their app (or after 4 days). Opt in to each app from the circle page, install it, use it a few times.</li>
-<li><b>Send feedback.</b> At least 2 reports per app, one line each: <code>feedback other.package.name: what you found</code>. When you fix something in your own app: <code>fixed your.package.name: what you changed</code>.</li>
-<li><b>Finish and apply.</b> On day 15 the bot posts a summary with your feedback file. Import it into the <a href="./">tracker</a> and it drafts your production access answers from real feedback.</li>
+<section class="block" aria-labelledby="how-h">
+<h2 id="how-h">How a circle runs</h2>
+<ol class="howto">
+<li><div><b>Sign up.</b> In Telegram send <code>/join Your app name</code> to the bot, or fill in the one-line GitHub form. A bot replies with your place in the line.</div></li>
+<li><div><b>Circle forms automatically.</b> When 15 developers are waiting (or 14 who have waited a week), the bot opens a circle issue and notifies everyone.</div></li>
+<li><div><b>5-minute setup.</b> Join the circle's Google Group, add the group as testers of your closed track in Play Console, and post one line: <code>app: your.package.name App Name</code>.</div></li>
+<li><div><b>14 days of testing.</b> Day 1 starts when everyone has posted their app (or after 4 days). Opt in to each app from the circle page, install it, use it a few times.</div></li>
+<li><div><b>Send feedback.</b> At least 2 reports per app, one line each: <code>feedback other.package.name: what you found</code>. When you fix something in your own app: <code>fixed your.package.name: what you changed</code>.</div></li>
+<li><div><b>Finish and apply.</b> On day 15 the bot posts a summary with your feedback file. Import it into the <a href="./">tracker</a> and it drafts your production access answers from real feedback.</div></li>
 </ol>
+</section>
 
-<h2>Rules</h2>
-<ul>
+<section class="block cols">
+<div><h2>Rules</h2><ul>
 <li>Stay opted in to every app and stay in the group for all 14 days — and until you get production access.</li>
 <li>Really use the apps. Installing and forgetting is exactly what Google rejects as “insufficient engagement”.</li>
 <li>Write honest, specific feedback. Members who don't give feedback are not invited to future circles.</li>
 <li>No payments, no emulators, no install-farms, no scripts.</li>
-</ul>
-
-<h2>What you need</h2>
-<ul>
+</ul></div>
+<div><h2>What you need</h2><ul>
 <li>An app with a closed testing track in Play Console (any state: alpha build is fine).</li>
 <li>An Android phone with the Google account you'll use to join the group.</li>
 <li>Telegram <i>or</i> a GitHub account — no new site account and no password to trust us with. Telegram members do everything in the bot; GitHub members use issues.</li>
 <li>10–15 minutes a day for two weeks.</li>
-</ul>
+</ul></div>
+</section>
 
-<h2>Questions</h2>
+<section class="block" aria-labelledby="q-h">
+<h2 id="q-h">Questions</h2>
 <div class="qa">
-  <details><summary>Is it really free?</summary><p>Yes. You pay with time: you test their apps, they test yours.</p></details>
-  <details><summary>Is this allowed by Google Play?</summary><p>Members are real developers using Google's official closed testing flow (Google Group + opt-in link) and really using the apps. Nobody is paid for installs and nothing is automated on devices or in Play Console. Google decides on your application — the circle gives you real testers and real feedback to show.</p></details>
-  <details><summary>What is public?</summary><p>Your GitHub username, your app's package name and name, and the feedback lines posted in the circle issue. Emails stay inside the Google Group and are never posted on GitHub.</p></details>
-  <details><summary>What if someone leaves?</summary><p>Circles have about 15 members, so each app has around 14 potential testers — a margin above 12. Still, if you see your opted-in count drop below 12 in Play Console, say so in the circle issue.</p></details>
-  <details><summary>Can I leave the waitlist?</summary><p>Yes. In Telegram send <code>/leave</code> to the bot; on GitHub close your sign-up issue. The bot won't pick you.</p></details>
-  <details><summary>Do I have to run or check anything?</summary><p>No. A bot welcomes you, forms the circle, starts the 14 days, reminds people who are behind, answers wrongly formatted commands and posts the final summary. You only follow the bot's messages in Telegram or notifications from GitHub.</p></details>
+  <details class="ui-disclosure"><summary class="ui-dim ui-focus">Is it really free?<span class="ui-chevron" aria-hidden="true"></span></summary><p>Yes. You pay with time: you test their apps, they test yours.</p></details>
+  <details class="ui-disclosure"><summary class="ui-dim ui-focus">Is this allowed by Google Play?<span class="ui-chevron" aria-hidden="true"></span></summary><p>Members are real developers using Google's official closed testing flow (Google Group + opt-in link) and really using the apps. Nobody is paid for installs and nothing is automated on devices or in Play Console. Google decides on your application — the circle gives you real testers and real feedback to show.</p></details>
+  <details class="ui-disclosure"><summary class="ui-dim ui-focus">What is public?<span class="ui-chevron" aria-hidden="true"></span></summary><p>Your GitHub username, your app's package name and name, and the feedback lines posted in the circle issue. Emails stay inside the Google Group and are never posted on GitHub.</p></details>
+  <details class="ui-disclosure"><summary class="ui-dim ui-focus">What if someone leaves?<span class="ui-chevron" aria-hidden="true"></span></summary><p>Circles have about 15 members, so each app has around 14 potential testers — a margin above 12. Still, if you see your opted-in count drop below 12 in Play Console, say so in the circle issue.</p></details>
+  <details class="ui-disclosure"><summary class="ui-dim ui-focus">Can I leave the waitlist?<span class="ui-chevron" aria-hidden="true"></span></summary><p>Yes. In Telegram send <code>/leave</code> to the bot; on GitHub close your sign-up issue. The bot won't pick you.</p></details>
+  <details class="ui-disclosure"><summary class="ui-dim ui-focus">Do I have to run or check anything?<span class="ui-chevron" aria-hidden="true"></span></summary><p>No. A bot welcomes you, forms the circle, starts the 14 days, reminds people who are behind, answers wrongly formatted commands and posts the final summary. You only follow the bot's messages in Telegram or notifications from GitHub.</p></details>
 </div>
+<div class="actions">
+  <a class="btn ui-press ui-focus" href="https://t.me/ClosedTestingCircleBot" data-goatcounter-click="join-tg-circlepage-bottom">Join via Telegram</a>
+  <a class="btn ghost ui-press ui-press--on-dark ui-focus" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" data-goatcounter-click="join-circle-circlepage-bottom">Join via GitHub</a>
+</div>
+</section>
 
-<div class="cta"><a class="btn" href="https://t.me/ClosedTestingCircleBot" data-goatcounter-click="join-tg-circlepage-bottom">Join via Telegram</a> <a class="btn ghost" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" data-goatcounter-click="join-circle-circlepage-bottom">Join via GitHub</a></div>
-
-<div class="more">Guides: <a href="guides/how-to-get-12-testers.html">How to get 12 testers</a> · <a href="guides/set-up-closed-testing.html">Set up closed testing</a> · <a href="guides/testers-cannot-find-app.html">Testers can't find the app?</a> · <a href="guides/production-access-rejected.html">Production access rejected?</a> · <a href="guides/production-access-questions.html">The application questions</a> · <a href="guides/14-day-clock-reset.html">Will my 14 days reset?</a> · <a href="./">Free closed testing tracker</a></div>
-<footer>Not affiliated with Google.</footer>
-</main>
+<footer class="site-footer">
+  <p>Guides: <a href="guides/how-to-get-12-testers.html">How to get 12 testers</a>, <a href="guides/set-up-closed-testing.html">Set up closed testing</a>, <a href="guides/testers-cannot-find-app.html">Testers can't find the app</a>, <a href="guides/production-access-rejected.html">Production access rejected</a>, <a href="guides/14-day-clock-reset.html">Will my 14 days reset?</a></p>
+  <p>Not affiliated with Google.</p>
+</footer>
+</div>
+<script src="ui-kit.js"></script>
 <script>
+BetterUI.init(document);
 fetch("circles/status.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((s) => {
   if (!s) return;
   const w = s.waiting || 0, size = s.size || 15;
   document.getElementById("waiting").textContent = w;
   const running = (s.circles || []).filter((c) => c.status !== "done").length;
   document.getElementById("countText").textContent =
-    `of ${size} developers waiting for the next circle` + (running ? ` · ${running} circle(s) running now` : "");
+    `of ${size} developers waiting for the next circle` + (running ? `, ${running} circle(s) running now` : "");
   document.getElementById("countBar").style.width = `${Math.min(100, (w / size) * 100)}%`;
 }).catch(() => {});
 </script>

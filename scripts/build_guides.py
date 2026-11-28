@@ -7,40 +7,6 @@ BASE = "https://walkmn.github.io/google-play-closed-testing/"
 DATE = "2026-11-28"
 WAITLIST = "https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml"
 
-CSS = """:root{--bg:#f5f6f3;--surface:#fff;--surface-2:#f0f2ee;--ink:#16201b;--muted:#5f6a64;--line:#e1e5df;--accent:#0b7a53;--accent-2:#12a06d;--accent-ink:#fff;--accent-soft:#e3f3ea;--ok-bg:#e6f4ec;--shadow:0 1px 2px rgba(16,32,24,.05),0 8px 24px -12px rgba(16,32,24,.12);font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1311;--surface:#171c19;--surface-2:#1d2320;--ink:#e9eee9;--muted:#9aa69f;--line:#2a322e;--accent:#3fbf8a;--accent-2:#5fd6a1;--accent-ink:#062014;--accent-soft:#15291f;--ok-bg:#15291f;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.6)}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);line-height:1.7;font-size:17px;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:absolute;inset:0 0 auto 0;height:420px;z-index:-1;background:radial-gradient(60% 70% at 10% 0%,var(--accent-soft),transparent 70%);opacity:.9}
-.wrap{max-width:740px;margin:0 auto;padding:22px 16px 56px}
-.brand{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:.98rem;color:var(--ink);text-decoration:none;margin-bottom:40px}
-h1{font-size:clamp(1.9rem,4.4vw,2.6rem);line-height:1.12;margin:0 0 12px;letter-spacing:-.025em}
-.meta{color:var(--muted);font-size:.9rem;margin:0 0 30px}
-h2{font-size:1.35rem;margin:42px 0 10px;letter-spacing:-.01em}
-h3{font-size:1.05rem;margin:24px 0 6px}
-p,li{max-width:68ch}
-a{color:var(--accent);text-underline-offset:3px}
-ul,ol{padding-left:1.3em}
-li{margin:6px 0}
-li::marker{color:var(--accent);font-weight:700}
-code{background:var(--surface);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.88em}
-.box{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-left:4px solid var(--accent);border-radius:14px;padding:20px 22px;margin:36px 0}
-.box b{display:block;margin-bottom:4px;font-size:1.05rem}
-.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:10px 18px;font-weight:600;text-decoration:none;margin-top:12px;transition:filter .15s}
-.btn:hover{filter:brightness(1.08)}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.qa{display:grid;gap:10px}
-.qa details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 18px}
-.qa details[open]{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
-.qa summary{cursor:pointer;list-style:none;padding:15px 28px 15px 0;font-weight:600;position:relative}
-.qa summary::-webkit-details-marker{display:none}
-.qa summary::after{content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:1.3rem;color:var(--accent);font-weight:400;transition:transform .2s}
-.qa details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
-.qa details p{margin:0 0 16px;color:var(--muted)}
-.more{border-top:1px solid var(--line);margin-top:48px;padding-top:18px;color:var(--muted);font-size:.92rem}
-.more ul{margin:8px 0 0;padding-left:1.1em}.more li{margin:4px 0}\n.faq details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:8px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:8px 0 0}
-footer{color:var(--muted);font-size:.85rem;margin-top:24px}
-"""
 
 GUIDES = [
  {
@@ -202,7 +168,7 @@ def sync_page_faq(path):
     html = path.read_text()
     text = lambda x: re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", x))).strip()
     pairs = [(text(q), text(a)) for q, a in re.findall(
-        r"<details><summary>(.*?)</summary><p>(.*?)</p></details>", html, re.S)]
+        r"<details[^>]*><summary[^>]*>(.*?)</summary>\s*<p>(.*?)</p></details>", html, re.S)]
     m = re.search(r'(<script type="application/ld\+json">)(.*?)(</script>)', html, re.S)
     data = json.loads(m.group(2))
     nodes = data.get("@graph") or [{k: v for k, v in data.items() if k != "@context"}]
@@ -211,7 +177,6 @@ def sync_page_faq(path):
     path.write_text(html[:m.start(2)] + "\n" + out + "\n" + html[m.end(2):])
     return len(pairs)
 
-(ROOT / "guides" / "guide.css").write_text(CSS)
 for g in GUIDES:
     url = f"{BASE}guides/{g['slug']}.html"
     graph = [
@@ -228,9 +193,9 @@ for g in GUIDES:
     if g.get("faq"):
         graph.append(faq_ld(g["faq"]))
     ld = {"@context": "https://schema.org", "@graph": graph}
-    faq_html = ("<h2>Quick answers</h2>\n<div class=\"faq\">" + "".join(
-        f"<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>" for q, a in g["faq"])
-        + "</div>") if g.get("faq") else ""
+    faq_html = ("<h2>Quick answers</h2>\n<div class=\"qa\">" + "".join(
+        f'<details class="ui-disclosure"><summary class="ui-dim ui-focus">{escape(q)}<span class="ui-chevron" aria-hidden="true"></span></summary><p>{escape(a)}</p></details>'
+        for q, a in g["faq"]) + "</div>") if g.get("faq") else ""
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -248,25 +213,35 @@ for g in GUIDES:
 <link rel="icon" href="../favicon.ico" sizes="48x48">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<meta name="theme-color" content="#0b7a53">
-<link rel="stylesheet" href="guide.css">
+<meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f3f0" media="(prefers-color-scheme: light)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Public+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../ui-kit.css">
+<link rel="stylesheet" href="../site.css">
 <script type="application/ld+json">{json.dumps(ld)}</script>
 <script data-goatcounter="https://ognarik.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<main class="wrap">
-<a class="brand" href="../"><img src="../favicon.svg" alt="" width="28" height="28"> Closed Testing Tracker</a>
-<article>
+<div class="wrap">
+<div class="topbar">
+  <a class="brand ui-dim ui-focus" href="../"><img src="../favicon.svg" alt="" width="28" height="28">Closed Testing Tracker</a>
+  <div class="toplinks"><a class="ui-dim ui-focus" href="../circle.html">Testing circles</a><a class="opt ui-dim ui-focus" href="../#guides">Guides</a><a class="opt ui-dim ui-focus" href="../#tracker">Tracker</a></div>
+</div>
+<article class="article">
 <h1>{escape(g['h1'])}</h1>
-<p class="meta">Updated {DATE}</p>
+<p class="meta">Updated <time datetime="{DATE}">{DATE}</time></p>
 {g['body'].strip()}
 {faq_html}
-<div class="box"><b>Need real testers?</b>Join a free mutual testing circle: about 15 indie developers test each other's apps for 14 days and send feedback. Fully automatic, no payments, no fake installs. <a href="../circle.html">How it works</a><br>
-<a class="btn" href="https://t.me/ClosedTestingCircleBot" rel="noopener" data-goatcounter-click="join-tg-{g['slug']}">Join via Telegram</a> <a class="btn ghost" href="{WAITLIST}" rel="noopener" data-goatcounter-click="join-circle-{g['slug']}">via GitHub</a></div>
+<div class="cta-strip"><p><b>Need real testers?</b>Join a free testing circle: about 15 indie developers test each other's apps for 14 days and send feedback. <a href="../circle.html">How it works</a></p>
+<div class="actions"><a class="btn ui-press ui-focus" href="https://t.me/ClosedTestingCircleBot" rel="noopener" data-goatcounter-click="join-tg-{g['slug']}">Join via Telegram</a> <a class="btn ghost ui-press ui-press--on-dark ui-focus" href="{WAITLIST}" rel="noopener" data-goatcounter-click="join-circle-{g['slug']}">GitHub</a></div></div>
+<nav class="more" aria-labelledby="more-h"><h2 id="more-h">More guides</h2><ul>{"".join(f'<li><a class="ui-dim ui-focus" href="{o["slug"]}.html">{escape(o["h1"])}</a></li>' for o in GUIDES if o is not g)}<li><a class="ui-dim ui-focus" href="../">Free closed testing tracker</a></li></ul></nav>
 </article>
-<div class="more"><b>More guides</b><ul>{"".join(f'<li><a href="{o["slug"]}.html">{escape(o["h1"])}</a></li>' for o in GUIDES if o is not g)}<li><a href="../">Free closed testing tracker</a> · <a href="../circle.html">Free testing circle</a></li></ul></div>
-<footer>Not affiliated with Google. Requirements change — confirm in Play Console.</footer>
-</main>
+<footer class="site-footer"><p>Not affiliated with Google. Requirements change, so confirm in Play Console.</p></footer>
+</div>
+<script src="../ui-kit.js"></script>
+<script>BetterUI.init(document);</script>
 </body>
 </html>
 """

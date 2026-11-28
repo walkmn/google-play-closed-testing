@@ -15,17 +15,25 @@
 <link rel="icon" href="../favicon.ico" sizes="48x48">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<meta name="theme-color" content="#0b7a53">
-<link rel="stylesheet" href="guide.css">
+<meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f3f0" media="(prefers-color-scheme: light)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Public+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../ui-kit.css">
+<link rel="stylesheet" href="../site.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Does the 14-day closed testing period reset?", "description": "What counts toward the 14 days of Google Play closed testing, and what can restart the clock: dropping below 12 testers, pausing the track, and how to keep a safe margin.", "datePublished": "2026-11-28", "dateModified": "2026-11-28", "mainEntityOfPage": "https://walkmn.github.io/google-play-closed-testing/guides/14-day-clock-reset.html", "image": "https://walkmn.github.io/google-play-closed-testing/icon-192.png", "inLanguage": "en", "author": {"@type": "Organization", "name": "Closed Testing Tracker", "url": "https://walkmn.github.io/google-play-closed-testing/"}, "publisher": {"@type": "Organization", "name": "Closed Testing Tracker", "url": "https://walkmn.github.io/google-play-closed-testing/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Closed Testing Tracker", "item": "https://walkmn.github.io/google-play-closed-testing/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://walkmn.github.io/google-play-closed-testing/#guides"}, {"@type": "ListItem", "position": 3, "name": "Does the 14-day closed testing period reset?", "item": "https://walkmn.github.io/google-play-closed-testing/guides/14-day-clock-reset.html"}]}]}</script>
 <script data-goatcounter="https://ognarik.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<main class="wrap">
-<a class="brand" href="../"><img src="../favicon.svg" alt="" width="28" height="28"> Closed Testing Tracker</a>
-<article>
+<div class="wrap">
+<div class="topbar">
+  <a class="brand ui-dim ui-focus" href="../"><img src="../favicon.svg" alt="" width="28" height="28">Closed Testing Tracker</a>
+  <div class="toplinks"><a class="ui-dim ui-focus" href="../circle.html">Testing circles</a><a class="opt ui-dim ui-focus" href="../#guides">Guides</a><a class="opt ui-dim ui-focus" href="../#tracker">Tracker</a></div>
+</div>
+<article class="article">
 <h1>Does the 14-day closed testing period reset?</h1>
-<p class="meta">Updated 2026-11-28</p>
+<p class="meta">Updated <time datetime="2026-11-28">2026-11-28</time></p>
 <p>New personal developer accounts must keep at least 12 testers opted in to a closed test for 14 days in a row. “In a row” is the part that causes trouble.</p>
 <h2>What counts</h2>
 <ul>
@@ -48,11 +56,13 @@
 </ol>
 <p>Google changes these rules from time to time; check the <a href="https://support.google.com/googleplay/android-developer/answer/14151465" rel="noopener">official help page</a> for the current version.</p>
 
-<div class="box"><b>Need real testers?</b>Join a free mutual testing circle: about 15 indie developers test each other's apps for 14 days and send feedback. Fully automatic, no payments, no fake installs. <a href="../circle.html">How it works</a><br>
-<a class="btn" href="https://t.me/ClosedTestingCircleBot" rel="noopener" data-goatcounter-click="join-tg-14-day-clock-reset">Join via Telegram</a> <a class="btn ghost" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" rel="noopener" data-goatcounter-click="join-circle-14-day-clock-reset">via GitHub</a></div>
+<div class="cta-strip"><p><b>Need real testers?</b>Join a free testing circle: about 15 indie developers test each other's apps for 14 days and send feedback. <a href="../circle.html">How it works</a></p>
+<div class="actions"><a class="btn ui-press ui-focus" href="https://t.me/ClosedTestingCircleBot" rel="noopener" data-goatcounter-click="join-tg-14-day-clock-reset">Join via Telegram</a> <a class="btn ghost ui-press ui-press--on-dark ui-focus" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" rel="noopener" data-goatcounter-click="join-circle-14-day-clock-reset">GitHub</a></div></div>
+<nav class="more" aria-labelledby="more-h"><h2 id="more-h">More guides</h2><ul><li><a class="ui-dim ui-focus" href="production-access-rejected.html">Production access rejected after closed testing — why, and what to do next</a></li><li><a class="ui-dim ui-focus" href="production-access-questions.html">The production access application: what Google asks and how to answer</a></li><li><a class="ui-dim ui-focus" href="how-to-get-12-testers.html">How to get 12 testers for Google Play closed testing — for free</a></li><li><a class="ui-dim ui-focus" href="set-up-closed-testing.html">How to set up closed testing in Google Play Console, step by step</a></li><li><a class="ui-dim ui-focus" href="internal-closed-open-testing.html">Internal vs closed vs open testing on Google Play — which one counts</a></li><li><a class="ui-dim ui-focus" href="target-api-level-36.html">Target API level 36 (Android 16) on Google Play — what you need to do</a></li><li><a class="ui-dim ui-focus" href="testers-cannot-find-app.html">Testers can&#x27;t find or install your closed-testing app — how to fix it</a></li><li><a class="ui-dim ui-focus" href="android-developer-verification.html">Android developer verification: what Google Play developers need to do</a></li><li><a class="ui-dim ui-focus" href="data-safety-form.html">How to fill out the Google Play Data safety form</a></li><li><a class="ui-dim ui-focus" href="privacy-policy-for-app.html">Privacy policy for your Google Play app — requirements and a free generator</a></li><li><a class="ui-dim ui-focus" href="../">Free closed testing tracker</a></li></ul></nav>
 </article>
-<div class="more"><b>More guides</b><ul><li><a href="production-access-rejected.html">Production access rejected after closed testing — why, and what to do next</a></li><li><a href="production-access-questions.html">The production access application: what Google asks and how to answer</a></li><li><a href="how-to-get-12-testers.html">How to get 12 testers for Google Play closed testing — for free</a></li><li><a href="set-up-closed-testing.html">How to set up closed testing in Google Play Console, step by step</a></li><li><a href="internal-closed-open-testing.html">Internal vs closed vs open testing on Google Play — which one counts</a></li><li><a href="target-api-level-36.html">Target API level 36 (Android 16) on Google Play — what you need to do</a></li><li><a href="testers-cannot-find-app.html">Testers can&#x27;t find or install your closed-testing app — how to fix it</a></li><li><a href="android-developer-verification.html">Android developer verification: what Google Play developers need to do</a></li><li><a href="data-safety-form.html">How to fill out the Google Play Data safety form</a></li><li><a href="privacy-policy-for-app.html">Privacy policy for your Google Play app — requirements and a free generator</a></li><li><a href="../">Free closed testing tracker</a> · <a href="../circle.html">Free testing circle</a></li></ul></div>
-<footer>Not affiliated with Google. Requirements change — confirm in Play Console.</footer>
-</main>
+<footer class="site-footer"><p>Not affiliated with Google. Requirements change, so confirm in Play Console.</p></footer>
+</div>
+<script src="../ui-kit.js"></script>
+<script>BetterUI.init(document);</script>
 </body>
 </html>

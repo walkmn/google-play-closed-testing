@@ -15,7 +15,8 @@
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0b7a53">
+<meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f3f0" media="(prefers-color-scheme: light)">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -48,7 +49,7 @@
      "name": "Why was my production access rejected?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "The most common reported reason is “insufficient engagement”: testers joined and maybe installed the app, but did not use it, and nothing changed in the app during the test. Collect real feedback, fix something, upload an update, and describe it in the application. The feedback log above is built for exactly that."
+      "text": "The most common reported reason is “insufficient engagement”: testers joined and maybe installed the app, but did not use it, and nothing changed in the app during the test. Collect real feedback, fix something, upload an update, and describe it in the application. The feedback log in step 2 is built for exactly that."
      }
     },
     {
@@ -88,145 +89,49 @@
  ]
 }
 </script>
-<style>
-:root {
-  --bg: #f5f6f3; --surface: #ffffff; --surface-2: #f0f2ee; --ink: #16201b; --muted: #5f6a64; --line: #e1e5df;
-  --accent: #0b7a53; --accent-2: #12a06d; --accent-ink: #ffffff; --accent-soft: #e3f3ea;
-  --warn: #9a5800; --warn-bg: #fff3df; --bad: #b42318; --ok-bg: #e6f4ec;
-  --radius: 14px; --shadow: 0 1px 2px rgba(16,32,24,.05), 0 8px 24px -12px rgba(16,32,24,.12);
-  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #0f1311; --surface: #171c19; --surface-2: #1d2320; --ink: #e9eee9; --muted: #9aa69f; --line: #2a322e;
-    --accent: #3fbf8a; --accent-2: #5fd6a1; --accent-ink: #062014; --accent-soft: #15291f;
-    --warn: #f0b35a; --warn-bg: #33270f; --bad: #ff8a80; --ok-bg: #15291f; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.6); }
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.55; font-size: 16px; -webkit-font-smoothing: antialiased; }
-body::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 520px; z-index: -1;
-  background: radial-gradient(60% 70% at 15% 0%, var(--accent-soft), transparent 70%), radial-gradient(40% 50% at 95% 10%, var(--accent-soft), transparent 70%); opacity: .9; }
-a { color: var(--accent); text-underline-offset: 3px; }
-.topbar { max-width: 920px; margin: 0 auto; padding: 18px 16px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: .98rem; color: var(--ink); text-decoration: none; }
-.toplinks { display: flex; gap: 18px; font-size: .92rem; }
-.toplinks a { color: var(--muted); text-decoration: none; }
-.toplinks a:hover { color: var(--ink); }
-@media (max-width: 600px) { .toplinks a.opt { display: none; } }
-header, main, footer, .faq { max-width: 920px; margin: 0 auto; padding: 0 16px; }
-header { padding-top: 44px; padding-bottom: 8px; }
-.eyebrow { display: inline-block; font-size: .82rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 4px 11px; margin-bottom: 14px; }
-h1 { font-size: clamp(2rem, 4.6vw, 2.9rem); line-height: 1.1; margin: 0 0 14px; letter-spacing: -0.025em; max-width: 18ch; }
-header p.sub { color: var(--muted); margin: 0; max-width: 58ch; font-size: 1.08rem; }
-.circle { display: flex; gap: 18px; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: var(--radius); padding: 18px 20px; margin-top: 26px; }
-.circle .ic { flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--accent-soft); display: grid; place-items: center; font-size: 1.3rem; }
-.circle .txt { flex: 1; color: var(--muted); }
-.circle .txt b { color: var(--ink); display: block; margin-bottom: 2px; font-size: 1.02rem; }
-.circle .btn { margin: 0; white-space: nowrap; text-decoration: none; }
-.joins { display: flex; flex-direction: column; gap: 8px; flex: none; }
-.joins .btn { text-align: center; }
-@media (max-width: 640px) { .joins { flex-direction: row; flex-wrap: wrap; } }
-@media (max-width: 640px) { .circle { flex-direction: column; align-items: flex-start; } .circle .ic { display: none; } }
-nav { display: flex; gap: 4px; flex-wrap: wrap; margin: 30px auto 0; max-width: 888px; padding: 5px; position: sticky; top: 8px; z-index: 2;
-  background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); width: calc(100% - 32px); }
-nav button { border: 0; background: transparent; color: var(--muted); border-radius: 999px; padding: 8px 14px; cursor: pointer; font: inherit; font-size: .92rem; font-weight: 500; transition: background .15s, color .15s; }
-nav button:hover { color: var(--ink); background: var(--surface-2); }
-nav button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
-@media (max-width: 640px) { nav { border-radius: 16px; position: static; } }
-section { display: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; margin: 16px 0 28px; }
-section.active { display: block; animation: rise .25s ease-out; }
-@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { section.active { animation: none; } html { scroll-behavior: auto; } }
-@media (max-width: 600px) { section { padding: 20px 16px; } }
-h2 { margin: 0 0 6px; font-size: 1.4rem; letter-spacing: -0.01em; }
-h3 { margin: 24px 0 8px; font-size: 1.04rem; }
-.lead { color: var(--muted); margin: 0 0 20px; max-width: 65ch; }
-label { display: block; font-weight: 600; font-size: .9rem; margin: 16px 0 6px; }
-label.inline { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin: 4px 0; padding: 7px 8px; border-radius: 8px; font-size: .96rem; }
-label.inline:hover { background: var(--surface-2); }
-input[type=text], input[type=email], input[type=url], input[type=date], input[type=number], select, textarea {
-  width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; transition: border-color .15s, box-shadow .15s; }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-textarea { min-height: 80px; resize: vertical; }
-input[type=checkbox] { margin-top: 3px; accent-color: var(--accent); width: 17px; height: 17px; flex: none; }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-@media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
-.btn { display: inline-block; border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 10px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; margin-top: 16px; transition: transform .1s, filter .15s; }
-.btn:hover { filter: brightness(1.08); }
-.btn:active { transform: translateY(1px); }
-.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
-.btn.ghost:hover { background: var(--surface-2); filter: none; }
-.verdict { border-radius: 10px; padding: 14px 16px; margin-top: 18px; }
-.verdict.ok { background: var(--ok-bg); }
-.verdict.warn { background: var(--warn-bg); }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
-@media (max-width: 600px) { .stats { grid-template-columns: 1fr; } }
-.stat { background: var(--surface-2); border-radius: 12px; padding: 14px 16px; }
-.stat b { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-.stat span { color: var(--muted); font-size: .88rem; }
-.bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 10px; }
-.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 99px; transition: width .4s; }
-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .93rem; }
-th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 9px 6px; vertical-align: top; }
-th { color: var(--muted); font-weight: 600; font-size: .85rem; }
-td button { border: 0; background: none; color: var(--bad); cursor: pointer; font: inherit; }
-.group { margin-top: 22px; }
-.group h3 { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
-.group h3 small { color: var(--muted); font-weight: 500; font-size: .85rem; background: var(--surface-2); border-radius: 999px; padding: 2px 10px; }
-.hint { color: var(--muted); font-size: .86rem; display: block; margin-top: 6px; }
-pre.out { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 16px; font: .88rem/1.55 ui-monospace, Menlo, monospace; max-height: 520px; overflow: auto; }
-.empty { color: var(--muted); font-style: italic; }
-.faq { margin-top: 56px; }
-.faq h2 { font-size: 1.6rem; margin: 0 0 14px; }
-.faq > h2 ~ h2 { margin-top: 48px; }
-.guides { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-@media (max-width: 760px) { .guides { grid-template-columns: 1fr; } }
-.guides a { display: block; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 18px; text-decoration: none; color: var(--ink); box-shadow: var(--shadow); transition: transform .15s, border-color .15s; }
-.guides a b { display: block; margin-bottom: 6px; }
-.guides a b::after { content: " →"; color: var(--accent); }
-.guides a span { color: var(--muted); font-size: .92rem; }
-.guides a:hover { border-color: var(--accent); transform: translateY(-2px); }
-.qa { display: grid; gap: 10px; }
-.qa details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 18px; transition: border-color .15s; }
-.qa details[open] { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-.qa summary { cursor: pointer; list-style: none; padding: 16px 28px 16px 0; font-weight: 600; position: relative; }
-.qa summary::-webkit-details-marker { display: none; }
-.qa summary::after { content: "+"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-size: 1.3rem; color: var(--accent); font-weight: 400; transition: transform .2s; }
-.qa details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
-.qa details p { margin: 0 0 16px; color: var(--muted); max-width: 70ch; }
-footer { color: var(--muted); font-size: .86rem; padding-top: 28px; padding-bottom: 48px; margin-top: 56px; border-top: 1px solid var(--line); }
-footer .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-footer .actions .btn { margin-top: 0; font-size: .88rem; padding: 8px 14px; }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Public+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="ui-kit.css">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
+<div class="wrap">
 <div class="topbar">
-  <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28"> Closed Testing Tracker</a>
-  <div class="toplinks"><a href="circle.html">Testing circles</a><a class="opt" href="#guides">Guides</a><a class="opt" href="#faq">FAQ</a></div>
+  <a class="brand ui-dim ui-focus" href="./"><img src="favicon.svg" alt="" width="28" height="28">Closed Testing Tracker</a>
+  <div class="toplinks"><a class="ui-dim ui-focus" href="circle.html">Testing circles</a><a class="opt ui-dim ui-focus" href="#guides">Guides</a><a class="opt ui-dim ui-focus" href="#faq">Questions</a></div>
 </div>
-<header>
-  <span class="eyebrow">Free · no login · nothing leaves your browser</span>
+
+<header class="hero">
   <h1>Google Play closed testing: 12 testers, 14 days</h1>
-  <p class="sub">Get your app through Google Play closed testing and production access the honest way: track the test, prove real engagement, and fix what reviewers check.</p>
-  <div class="circle">
-    <div class="ic" aria-hidden="true">🤝</div>
-    <div class="txt"><b>Need testers?</b> Join a free mutual testing circle: about 15 indie developers test each other's apps for 14 days and send real feedback. Fully automatic, no payments, no fake installs. <a href="circle.html">How it works</a><span id="waitCount"></span></div>
-    <div class="joins">
-      <a class="btn" href="https://t.me/ClosedTestingCircleBot" target="_blank" rel="noopener" data-goatcounter-click="join-tg-header">Join via Telegram</a>
-      <a class="btn ghost" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" target="_blank" rel="noopener" data-goatcounter-click="join-circle-header">via GitHub</a>
-    </div>
+  <p class="sub">Track the 14 days, log what testers report and draft the production access answers from it. Free, no account, saved only in this browser.</p>
+  <div class="actions">
+    <a class="btn ui-press ui-focus" href="#tracker" data-goatcounter-click="hero-tracker">Start the tracker</a>
+    <a class="btn ghost ui-press ui-press--on-dark ui-focus" href="circle.html" data-goatcounter-click="hero-circle">Find 12 testers</a>
   </div>
 </header>
 
-<nav role="tablist">
-  <button role="tab" data-tab="eligibility">1. Does it apply?</button>
-  <button role="tab" data-tab="tracker">2. Test tracker</button>
-  <button role="tab" data-tab="checklist">3. Readiness</button>
-  <button role="tab" data-tab="answers">4. Application draft</button>
-  <button role="tab" data-tab="privacy">5. Privacy policy</button>
-</nav>
+<div class="board" role="table" aria-label="Your release board">
+  <div class="board-row board-head" role="row"><span role="columnheader">Track</span><span role="columnheader">Requirement</span><span role="columnheader">Your status</span><span role="columnheader"><span class="sr">Action</span></span></div>
+  <div class="board-row" role="row"><span class="track" role="cell">Internal testing</span><span class="req" role="cell">Up to 100 testers, builds in minutes. Does not count toward the 14 days.</span><span class="status" role="cell"><span>Optional</span></span><span class="go" role="cell"><a class="btn ghost small ui-press ui-press--on-dark ui-focus" href="guides/internal-closed-open-testing.html">Compare tracks</a></span></div>
+  <div class="board-row" role="row"><span class="track" role="cell">Closed testing</span><span class="req" role="cell">12 or more testers opted in for 14 days in a row.</span><span class="status" role="cell" id="bClosed"><span>Not started</span></span><span class="go" role="cell"><a class="btn ghost small ui-press ui-press--on-dark ui-focus" href="#tracker">Track it</a></span></div>
+  <div class="board-row" role="row"><span class="track" role="cell">Production access</span><span class="req" role="cell">An application in Play Console after day 14.</span><span class="status" role="cell" id="bAccess"><span>After the test</span></span><span class="go" role="cell"><a class="btn ghost small ui-press ui-press--on-dark ui-focus" href="#answers">Draft answers</a></span></div>
+  <div class="board-row" role="row"><span class="track" role="cell">Production</span><span class="req" role="cell">The usual review of your first production release.</span><span class="status" role="cell" id="bProd"><span>After approval</span></span><span class="go" role="cell"><a class="btn ghost small ui-press ui-press--on-dark ui-focus" href="#checklist">Readiness list</a></span></div>
+  <div class="board-row circle-row" role="row"><span class="track" role="cell">Testing circle</span><span class="req" role="cell">About 15 indie developers test each other's apps for 14 days and send feedback. Free, run by a bot.</span><span class="status" role="cell" id="bCircle"><span>Open</span></span><span class="go" role="cell"><a class="btn small ui-press ui-focus" href="https://t.me/ClosedTestingCircleBot" target="_blank" rel="noopener" data-goatcounter-click="join-tg-header">Join via Telegram</a><a class="btn ghost small ui-press ui-press--on-dark ui-focus" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" target="_blank" rel="noopener" data-goatcounter-click="join-circle-header">GitHub</a></span></div>
+</div>
 
-<main>
+<div class="tool" id="tool">
+<h2>Your closed test, step by step</h2>
+<div class="shell">
+<nav role="tablist" aria-label="Steps" class="steps-nav">
+  <span class="marker" aria-hidden="true"></span>
+  <button role="tab" class="ui-press ui-press--surface ui-press--on-dark ui-focus" data-tab="eligibility"><b>1</b>Does it apply?</button>
+  <button role="tab" class="ui-press ui-press--surface ui-press--on-dark ui-focus" data-tab="tracker"><b>2</b>Test tracker</button>
+  <button role="tab" class="ui-press ui-press--surface ui-press--on-dark ui-focus" data-tab="checklist"><b>3</b>Readiness</button>
+  <button role="tab" class="ui-press ui-press--surface ui-press--on-dark ui-focus" data-tab="answers"><b>4</b>Application draft</button>
+  <button role="tab" class="ui-press ui-press--surface ui-press--on-dark ui-focus" data-tab="privacy"><b>5</b>Privacy policy</button>
+</nav>
+<main class="panel">
 <!-- 1 -->
 <section id="eligibility">
   <h2>Does the 12-tester rule apply to you?</h2>
@@ -268,8 +173,8 @@ footer .actions .btn { margin-top: 0; font-size: .88rem; padding: 8px 14px; }
   <textarea id="fbWhat" placeholder="e.g. Crash when rotating the screen on the settings page (Pixel 6, Android 15)"></textarea>
   <label for="fbFix">What you changed (leave empty if not yet)</label>
   <input type="text" id="fbFix" placeholder="e.g. Fixed in build 1.0.3 (versionCode 5)">
-  <button class="btn" id="fbAdd">Add to log</button>
-  <button class="btn ghost" type="button" onclick="document.getElementById('importFile').click()">Import circle feedback</button>
+  <button class="btn ui-press ui-focus" id="fbAdd">Add to log</button>
+  <button class="btn ghost ui-press ui-press--on-dark ui-focus" type="button" onclick="document.getElementById('importFile').click()">Import circle feedback</button>
   <div id="fbTable"></div>
 </section>
 
@@ -297,10 +202,10 @@ footer .actions .btn { margin-top: 0; font-size: .88rem; padding: 8px 14px; }
   <textarea id="howTested" data-k="howTested" placeholder="e.g. Use the app at least 3 times a week, complete one full lesson, report anything confusing via the feedback form"></textarea>
   <label for="ready">Why is it ready for production now?</label>
   <textarea id="ready" data-k="ready" placeholder="e.g. No crashes in the last 6 days according to Android vitals; all reported bugs fixed"></textarea>
-  <button class="btn" id="genAnswers">Build draft</button>
+  <button class="btn ui-press ui-focus" id="genAnswers">Build draft</button>
   <div id="ansWarn"></div>
   <pre class="out" id="ansOut" hidden></pre>
-  <button class="btn ghost" id="copyAns" hidden>Copy</button>
+  <button class="btn ghost ui-press ui-press--on-dark ui-focus" id="copyAns" hidden>Copy</button>
 </section>
 
 <!-- 5 -->
@@ -321,48 +226,48 @@ footer .actions .btn { margin-top: 0; font-size: .88rem; padding: 8px 14px; }
   <div id="ppSdks"></div>
   <label class="inline"><input type="checkbox" data-k="ppKids"> The app targets children (under 13)</label>
   <label class="inline"><input type="checkbox" data-k="ppDelete"> Users can delete their account/data from inside the app</label>
-  <button class="btn" id="genPolicy">Generate policy</button>
+  <button class="btn ui-press ui-focus" id="genPolicy">Generate policy</button>
   <pre class="out" id="ppOut" hidden></pre>
-  <button class="btn ghost" id="dlPolicy" hidden>Download privacy-policy.html</button>
+  <button class="btn ghost ui-press ui-press--on-dark ui-focus" id="dlPolicy" hidden>Download privacy-policy.html</button>
 </section>
 </main>
+</div>
+</div>
 
-<article class="faq" id="faq-wrap">
-  <h2 id="guides">Guides</h2>
-  <div class="guides">
-    <a href="guides/how-to-get-12-testers.html"><b>How to get 12 testers</b><span>Free, real testers for the 14-day closed test — and how to keep them active.</span></a>
-    <a href="guides/set-up-closed-testing.html"><b>Set up closed testing</b><span>Track, testers, opt-in link: the Play Console setup step by step.</span></a>
-    <a href="guides/testers-cannot-find-app.html"><b>Testers can't find the app?</b><span>“Not available” or no install button — the usual causes and fixes.</span></a>
-    <a href="guides/internal-closed-open-testing.html"><b>Internal vs closed vs open</b><span>Which testing track counts toward the requirement.</span></a>
-    <a href="guides/production-access-rejected.html"><b>Production access rejected?</b><span>Why “insufficient engagement” happens and how to reapply.</span></a>
-    <a href="guides/production-access-questions.html"><b>The application questions</b><span>What Google asks after the closed test and how to answer well.</span></a>
-    <a href="guides/14-day-clock-reset.html"><b>Will my 14 days reset?</b><span>What counts toward the 14 days and what can restart them.</span></a>
-    <a href="guides/android-developer-verification.html"><b>Developer verification</b><span>Package name registration and the 2026–2027 rollout, explained.</span></a>
-    <a href="guides/data-safety-form.html"><b>Data safety form</b><span>Collected vs shared, SDKs like AdMob and Firebase, common mistakes.</span></a>
-    <a href="guides/privacy-policy-for-app.html"><b>Privacy policy for your app</b><span>What Google requires and a free generator.</span></a>
-    <a href="guides/target-api-level-36.html"><b>Target API 36 (Android 16)</b><span>The 31 Aug 2026 requirement and how to update safely.</span></a>
+<section class="block" id="guides" aria-labelledby="guides-h">
+  <h2 id="guides-h">Guides</h2>
+  <div class="gindex">
+  <div><h3>Before the test</h3><ul><li><a class="ui-dim ui-focus" href="guides/set-up-closed-testing.html"><b>Set up closed testing</b><span>Track, testers and the opt-in link in Play Console.</span></a></li><li><a class="ui-dim ui-focus" href="guides/internal-closed-open-testing.html"><b>Internal, closed or open?</b><span>Which testing track counts toward the requirement.</span></a></li><li><a class="ui-dim ui-focus" href="guides/data-safety-form.html"><b>Data safety form</b><span>Collected vs shared, and what AdMob or Firebase add.</span></a></li><li><a class="ui-dim ui-focus" href="guides/privacy-policy-for-app.html"><b>Privacy policy</b><span>What Google requires, with a free generator.</span></a></li><li><a class="ui-dim ui-focus" href="guides/android-developer-verification.html"><b>Developer verification</b><span>Package name registration, 2026–2027.</span></a></li><li><a class="ui-dim ui-focus" href="guides/target-api-level-36.html"><b>Target API 36</b><span>The Android 16 requirement since 31 Aug 2026.</span></a></li></ul></div>
+  <div><h3>During the test</h3><ul><li><a class="ui-dim ui-focus" href="guides/how-to-get-12-testers.html"><b>How to get 12 testers</b><span>Real testers for free, and how to keep them active.</span></a></li><li><a class="ui-dim ui-focus" href="guides/testers-cannot-find-app.html"><b>Testers can't find the app</b><span>“Not available” or no install button.</span></a></li><li><a class="ui-dim ui-focus" href="guides/14-day-clock-reset.html"><b>Will my 14 days reset?</b><span>What counts and what restarts the clock.</span></a></li></ul></div>
+  <div><h3>After the test</h3><ul><li><a class="ui-dim ui-focus" href="guides/production-access-questions.html"><b>The application questions</b><span>What Google asks and how to answer.</span></a></li><li><a class="ui-dim ui-focus" href="guides/production-access-rejected.html"><b>Production access rejected</b><span>Why “insufficient engagement” happens and how to reapply.</span></a></li></ul></div>
   </div>
-  <h2 id="faq">Common questions</h2>
+</section>
+
+<section class="block" id="faq" aria-labelledby="faq-h">
+  <h2 id="faq-h">Common questions</h2>
   <div class="qa">
-    <details><summary>Who needs 12 testers for 14 days?</summary><p>Developers with a personal Google Play developer account created after 13 November 2023. Before the Production track unlocks, you must run a closed test with at least 12 testers who stay opted in for 14 days in a row, then apply for production access in Play Console.</p></details>
-    <details><summary>Why was my production access rejected?</summary><p>The most common reported reason is “insufficient engagement”: testers joined and maybe installed the app, but did not use it, and nothing changed in the app during the test. Collect real feedback, fix something, upload an update, and describe it in the application. The feedback log above is built for exactly that.</p></details>
-    <details><summary>What does the production access application ask?</summary><p>Three groups of questions: about your closed test (how you recruited testers, what they did, what feedback you got and what you changed), about your app (who it is for and what it does), and about production readiness. Specific, honest answers backed by your log work better than generic text.</p></details>
-    <details><summary>Should I buy testers?</summary><p>Installs from paid tester services rarely look like real use, and fake activity can put your account at risk. A mutual testing circle with other indie developers who really open your app and report bugs is safer — and you get useful feedback.</p></details>
-    <details><summary>Does pausing the test reset the 14 days?</summary><p>The days count only while at least 12 testers are opted in. Halting or pausing the closed track can restart the clock, so keep a margin of 15+ testers and don't stop the track.</p></details>
-    <details><summary>How long until my app is live?</summary><p>Roughly three weeks: 14 days of testing, a few days for Google's production access decision, then the usual review of your first production release.</p></details>
+    <details class="ui-disclosure"><summary class="ui-dim ui-focus">Who needs 12 testers for 14 days?<span class="ui-chevron" aria-hidden="true"></span></summary><p>Developers with a personal Google Play developer account created after 13 November 2023. Before the Production track unlocks, you must run a closed test with at least 12 testers who stay opted in for 14 days in a row, then apply for production access in Play Console.</p></details>
+    <details class="ui-disclosure"><summary class="ui-dim ui-focus">Why was my production access rejected?<span class="ui-chevron" aria-hidden="true"></span></summary><p>The most common reported reason is “insufficient engagement”: testers joined and maybe installed the app, but did not use it, and nothing changed in the app during the test. Collect real feedback, fix something, upload an update, and describe it in the application. The feedback log in step 2 is built for exactly that.</p></details>
+    <details class="ui-disclosure"><summary class="ui-dim ui-focus">What does the production access application ask?<span class="ui-chevron" aria-hidden="true"></span></summary><p>Three groups of questions: about your closed test (how you recruited testers, what they did, what feedback you got and what you changed), about your app (who it is for and what it does), and about production readiness. Specific, honest answers backed by your log work better than generic text.</p></details>
+    <details class="ui-disclosure"><summary class="ui-dim ui-focus">Should I buy testers?<span class="ui-chevron" aria-hidden="true"></span></summary><p>Installs from paid tester services rarely look like real use, and fake activity can put your account at risk. A mutual testing circle with other indie developers who really open your app and report bugs is safer — and you get useful feedback.</p></details>
+    <details class="ui-disclosure"><summary class="ui-dim ui-focus">Does pausing the test reset the 14 days?<span class="ui-chevron" aria-hidden="true"></span></summary><p>The days count only while at least 12 testers are opted in. Halting or pausing the closed track can restart the clock, so keep a margin of 15+ testers and don't stop the track.</p></details>
+    <details class="ui-disclosure"><summary class="ui-dim ui-focus">How long until my app is live?<span class="ui-chevron" aria-hidden="true"></span></summary><p>Roughly three weeks: 14 days of testing, a few days for Google's production access decision, then the usual review of your first production release.</p></details>
   </div>
-</article>
+</section>
 
-<footer>
-  <p>Not affiliated with Google. Requirements change — always confirm in Play Console and the
+<footer class="site-footer">
+  <p>Not affiliated with Google. Requirements change, so confirm in Play Console and on the
   <a href="https://support.google.com/googleplay/android-developer/answer/14151465" target="_blank" rel="noopener">official help page</a>.
-  This tool never asks for your Play Console login and never provides testers for money.</p>
-  <p class="actions"><button class="btn ghost" id="exportBtn">Export my data</button>
-     <button class="btn ghost" id="importBtn">Import</button>
-     <button class="btn ghost" id="resetBtn">Reset</button>
-     <input type="file" id="importFile" accept="application/json" hidden></p>
+  This tool never asks for your Play Console login and never sells testers.</p>
+  <p>Everything you enter stays in this browser.</p>
+  <div class="actions"><button class="btn ghost small ui-press ui-press--on-dark ui-focus" id="exportBtn">Export my data</button>
+     <button class="btn ghost small ui-press ui-press--on-dark ui-focus" id="importBtn">Import</button>
+     <button class="btn ghost small ui-press ui-press--on-dark ui-focus" id="resetBtn">Reset</button>
+     <input type="file" id="importFile" accept="application/json" hidden></div>
 </footer>
+</div>
 
+<script src="ui-kit.js"></script>
 <script>
 // Cookieless page-view stats (goatcounter.com, free). Empty = off. Set to your site code, e.g. "playtesting".
 const GOATCOUNTER = "ognarik";
@@ -450,10 +355,43 @@ document.querySelectorAll(".f-days").forEach((e) => (e.textContent = FACTS.DAYS)
 document.querySelectorAll(".f-checked").forEach((e) => (e.textContent = FACTS.CHECKED));
 
 // ---------- tabs ----------
-function showTab(id) {
+function placeMarker(animate) {
+  const nav = $(".steps-nav"), cur = nav.querySelector('button[aria-selected="true"]'), m = nav.querySelector(".marker");
+  if (!cur) return;
+  if (!animate) m.style.transition = "none";
+  nav.style.setProperty("--mx", cur.offsetLeft + "px"); nav.style.setProperty("--my", cur.offsetTop + "px");
+  nav.style.setProperty("--mw", cur.offsetWidth + "px"); nav.style.setProperty("--mh", cur.offsetHeight + "px");
+  if (!animate) { void m.offsetWidth; m.style.transition = ""; }
+}
+function showTab(id, animate = true) {
   state.tab = id; save();
-  document.querySelectorAll("section").forEach((s) => s.classList.toggle("active", s.id === id));
-  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === id));
+  document.querySelectorAll(".panel section").forEach((s) => s.classList.toggle("active", s.id === id));
+  document.querySelectorAll("nav button").forEach((b) => { const on = b.dataset.tab === id; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+  placeMarker(animate);
+  const cur = $(`nav button[data-tab="${id}"]`); if (cur && cur.scrollIntoView && innerWidth < 860) cur.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+addEventListener("resize", () => placeMarker(false));
+$(".steps-nav").addEventListener("keydown", (e) => {
+  const bs = [...document.querySelectorAll("nav button")], i = bs.findIndex((b) => b.getAttribute("aria-selected") === "true");
+  const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+  if (!d) return; e.preventDefault(); const nb = bs[(i + d + bs.length) % bs.length]; showTab(nb.dataset.tab); nb.focus();
+});
+// Board status cells flip when their value changes.
+function flip(id, text, now) {
+  const cell = document.getElementById(id); if (!cell) return;
+  const span = cell.querySelector("span");
+  cell.classList.toggle("now", !!now);
+  if (span.textContent === text) return;
+  span.textContent = text; span.classList.remove("flip"); void span.offsetWidth; span.classList.add("flip");
+}
+function renderBoard() {
+  const i = trackerInfo();
+  if (!i) { flip("bClosed", "Not started"); flip("bAccess", "After the test"); return; }
+  if (i.done) { flip("bClosed", `${FACTS.DAYS} days done`); flip("bAccess", "Apply now", true); }
+  else {
+    flip("bClosed", `Day ${i.elapsed} of ${FACTS.DAYS}`, true);
+    flip("bAccess", `Opens ${i.applyOn.toLocaleDateString(undefined, { day: "numeric", month: "short" })}`);
+  }
 }
 document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
 
@@ -636,15 +574,19 @@ $("#importFile").addEventListener("change", async (e) => {
 });
 $("#resetBtn").addEventListener("click", () => { if (confirm("Delete everything saved in this browser?")) { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); } });
 
-function render() { renderEligibility(); renderTracker(); renderChecklist(); }
+function render() { renderEligibility(); renderTracker(); renderChecklist(); renderBoard(); }
 fetch("circles/status.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((st) => {
-  if (st && st.waiting) $("#waitCount").textContent = ` · ${st.waiting} of ${st.size} already waiting`;
+  if (!st) return; const run = (st.circles || []).filter((c) => c.status !== "done").length;
+  flip("bCircle", st.waiting ? `${st.waiting} of ${st.size} waiting` : run ? `${run} running` : "Open");
 }).catch(() => {});
 render();
 const hashTab = () => { const h = location.hash.slice(1); return document.querySelector(`nav button[data-tab="${CSS.escape(h)}"]`) ? h : null; };
-showTab(hashTab() || state.tab || "eligibility");
-if (hashTab()) document.querySelector("nav").scrollIntoView();
-addEventListener("hashchange", () => { const t = hashTab(); if (t) { showTab(t); document.querySelector("nav").scrollIntoView(); } });
+showTab(hashTab() || state.tab || "eligibility", false);
+document.fonts && document.fonts.ready.then(() => placeMarker(false));
+const toTool = () => $("#tool").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+if (hashTab()) toTool();
+addEventListener("hashchange", () => { const t = hashTab(); if (t) { showTab(t); toTool(); } });
+BetterUI.init(document);
 </script>
 </body>
 </html>
