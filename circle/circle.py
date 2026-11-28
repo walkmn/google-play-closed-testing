@@ -51,6 +51,7 @@ MIN_FEEDBACK = 2  # per tester, per app
 PKG = r"[a-zA-Z][\w]*(?:\.[a-zA-Z_][\w]*)+"
 RE_APP = re.compile(rf"^\s*app:\s*({PKG})\s*(.*)$", re.I)
 RE_FB = re.compile(rf"^\s*(feedback|fixed)\s+({PKG})\s*:\s*(.+)$", re.I)
+RE_INST = re.compile(r"^\s*installed\s*:\s*(yes|no)\b", re.I)
 
 
 # ---------- pure logic (tested) ----------
@@ -61,6 +62,7 @@ def parse_comments(comments: list[dict], members: set[str]) -> dict:
     apps: dict[str, dict] = {}
     feedback: list[dict] = []
     fixes: list[dict] = []
+    checkins: list[dict] = []
     for c in sorted(comments, key=lambda c: c["created_at"]):
         user = c["user"]
         if user not in members:
@@ -71,6 +73,8 @@ def parse_comments(comments: list[dict], members: set[str]) -> dict:
                 pkg = m.group(1)
                 if pkg not in apps or apps[pkg]["owner"] == user:
                     apps[pkg] = {"owner": user, "name": m.group(2).strip() or pkg}
+            elif m := RE_INST.match(line):
+                checkins.append({"user": user, "date": day, "ok": m.group(1).lower() == "yes"})
             elif m := RE_FB.match(line):
                 kind, pkg, text = m.group(1).lower(), m.group(2), m.group(3).strip()
                 entry = {"package": pkg, "user": user, "date": day, "text": text}
@@ -81,7 +85,22 @@ def parse_comments(comments: list[dict], members: set[str]) -> dict:
     # Drop feedback on unknown apps, self-feedback, and fixes not by the owner.
     feedback = [f for f in feedback if f["package"] in apps and apps[f["package"]]["owner"] != f["user"]]
     fixes = [f for f in fixes if f["package"] in apps and apps[f["package"]]["owner"] == f["user"]]
-    return {"apps": apps, "feedback": feedback, "fixes": fixes}
+    return {"apps": apps, "feedback": feedback, "fixes": fixes, "checkins": checkins}
+
+
+def last_checkins(parsed: dict) -> dict[str, dict]:
+    """member → their latest `installed:` answer {"date", "ok"} (comments are already in time order)."""
+    out: dict[str, dict] = {}
+    for c in parsed.get("checkins", []):
+        out[c["user"]] = {"date": c["date"], "ok": c["ok"]}
+    return out
+
+
+def progress(parsed: dict, members: list[str]) -> dict[str, dict]:
+    """Per-member summary the Telegram bot reads for /status: apps still short of reports, last check-in."""
+    table, last = engagement(parsed, members), last_checkins(parsed)
+    return {m: {"short": sorted(p for p, n in table.get(m, {}).items() if n < MIN_FEEDBACK),
+                "installed": last.get(m)} for m in members}
 
 
 def engagement(parsed: dict, members: list[str]) -> dict[str, dict[str, int]]:
@@ -141,6 +160,16 @@ def render_page(cohort: dict, parsed: dict, today: date) -> str:
     ) or "<tr><td colspan='4' class='muted'>No apps yet — post <code>app: your.package.name App Name</code> in the circle issue.</td></tr>"
     pkgs = sorted(parsed["apps"])
     head = "".join(f"<th title='{escape(p)}'>{escape(parsed['apps'][p]['name'][:14])}</th>" for p in pkgs)
+    last = last_checkins(parsed)
+
+    def inst(m: str) -> str:
+        ci = last.get(m)
+        if not ci:
+            return "<td class='own'>—</td>"
+        d = (date.fromisoformat(ci["date"]) - date.fromisoformat(cohort["start_date"])).days + 1 if cohort.get("start_date") else None
+        when = f"day {d}" if d and d >= 1 else ci["date"][5:]
+        return f"<td class='ok'>✓ {when}</td>" if ci["ok"] else f"<td class='low'>✗ removed · {when}</td>"
+
     rows = ""
     for m in members:
         cells = ""
@@ -150,7 +179,7 @@ def render_page(cohort: dict, parsed: dict, today: date) -> str:
             else:
                 n = table[m].get(p, 0)
                 cells += f"<td class='{'ok' if n >= MIN_FEEDBACK else 'low'}'>{n}</td>"
-        rows += f"<tr><th>{escape(mention(m))}</th>{cells}</tr>"
+        rows += f"<tr><th>{escape(mention(m))}</th>{cells}{inst(m)}</tr>"
     group = cohort.get("group_url") or "#"
     day_txt = f"Day {day} of {DAYS}" if day else "Starts when all apps are listed"
     return f"""<!doctype html>
@@ -178,10 +207,11 @@ ol li{{margin:4px 0}}code{{background:var(--bg);padding:1px 4px;border-radius:4p
 <li>Opt in to every app below and install it. Stay in the group for all {DAYS} days.</li>
 <li>Use each app several times and post at least {MIN_FEEDBACK} reports per app: <code>feedback the.package.name: what you found</code></li>
 <li>When you fix something: <code>fixed your.package.name: what you changed</code></li>
+<li>On check-in days, confirm every app is still on your phone: <code>installed: yes</code></li>
 </ol></div>
 <div class="card"><h2>Apps</h2><table><thead><tr><th>App</th><th>Owner</th><th>Links</th><th>Reports</th></tr></thead><tbody>{apps_rows}</tbody></table></div>
-<div class="card"><h2>Feedback given</h2><p class="muted">Reports each member posted per app. Green = {MIN_FEEDBACK}+.</p>
-<table><thead><tr><th>Tester</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>
+<div class="card"><h2>Feedback given</h2><p class="muted">Reports each member posted per app. Green = {MIN_FEEDBACK}+. Apps installed = the member's last answer to the check-in (<code>installed: yes</code>).</p>
+<table><thead><tr><th>Tester</th>{head}<th>Apps installed</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="muted">Your feedback file for the tracker: <code>circles/{escape(cohort['id'])}-feedback/&lt;package&gt;.json</code> in the repository — import it on the Test tracker tab. Updated {today.isoformat()}.</p>
 </main></body></html>
 """

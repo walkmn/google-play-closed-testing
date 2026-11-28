@@ -1,7 +1,7 @@
 // Run: node --test telegram/test/worker.test.mjs
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import worker, { circleLine, parseCommand, plain } from "../src/worker.js";
+import worker, { circleLine, circleStatus, parseCommand, plain } from "../src/worker.js";
 
 let calls, issues, files, kv, env;
 
@@ -110,4 +110,60 @@ test("/notify forwards plain text to the member and needs the secret", async () 
   assert.equal((await send("Bearer N", tg)).status, 200);
   assert.match(replies().at(-1), /^Testing circle c001\nDo this now/);
   assert.match(replies().at(-1), /use \/app, \/feedback and \/fixed/);
+});
+
+const DAYMS = 864e5;
+const runningCircle = (tg) => ({ id: "c001", status: "running", tracking_issue: 50, start_date: "2026-12-02",
+  members: [{ github: tg }, { github: "ann" }, { github: "bob" }],
+  apps: { "com.me.app": { owner: tg, name: "Mine" }, "com.ann.a": { owner: "ann", name: "Ann App" }, "com.bob.b": { owner: "bob", name: "Bob App" } },
+  progress: { [tg]: { short: ["com.bob.b"], installed: null } } });
+
+test("circleStatus: day count, days left, short apps, check-in state", () => {
+  const c = runningCircle("tg_1");
+  const day6 = Date.parse("2026-12-07T15:00:00Z");
+  let t = circleStatus("tg_1", "c001", c, "https://site/", day6);
+  assert.match(t, /day 6 of 14 · 8 days left \(last day 15 Dec\)/);
+  assert.match(t, /Keep all 2 apps installed/);
+  assert.match(t, /1 of 2 apps have 2\+ reports from you\. Still short: Bob App\./);
+  assert.match(t, /not confirmed yet/);
+  assert.doesNotMatch(t, /isn't registered/);
+  c.progress.tg_1 = { short: [], installed: { date: "2026-12-04", ok: true } };
+  t = circleStatus("tg_1", "c001", c, "https://site/", day6 + 8 * DAYMS);
+  assert.match(t, /last day today/);
+  assert.match(t, /Feedback: done/);
+  assert.match(t, /confirmed 4 Dec/);
+  assert.match(circleStatus("tg_x", "c001", { ...c, status: "forming", start_date: null }, "https://site/"), /getting ready: 3 of 3 apps.*\n\nYour app isn't registered/s);
+  assert.match(circleStatus("tg_1", "c001", { ...c, status: "done" }, "https://site/"), /finished its 14 days/);
+});
+
+test("check-in: notify adds buttons, a tap records installed: yes and removes them", async () => {
+  await tgPost("/join Habit Hero");
+  const user = JSON.parse(kv.m.get("chat:7"));
+  issues[user.issue].labels = [{ name: "cohort-c001" }];
+  files["circles/c001.json"] = runningCircle(user.tg);
+  await worker.fetch(new Request("https://w/notify", { method: "POST", headers: { Authorization: "Bearer N" },
+    body: JSON.stringify({ to: user.tg, buttons: "checkin",
+      text: "📲 **Day 7 of 14 check-in.** Are all apps installed?\n\nReply with `installed: yes` if they are, or `installed: no` if you removed one — then reinstall it from https://site/circles/c001.html. The test only counts." }) }), env);
+  const sent = calls.filter((c) => c.url.includes("sendMessage")).at(-1).body;
+  assert.equal(sent.reply_markup.inline_keyboard[0][0].callback_data, "ci:yes");
+  assert.match(sent.text, /Tap a button below\. Removed one\? Reinstall it from https:\/\/site\/circles\/c001\.html first\./);
+  assert.doesNotMatch(sent.text, /installed: yes/);
+  await worker.fetch(new Request("https://w/telegram", { method: "POST", headers: { "X-Telegram-Bot-Api-Secret-Token": "W" },
+    body: JSON.stringify({ callback_query: { id: "q1", data: "ci:yes", message: { message_id: 99, chat: { id: 7 } } } }) }), env);
+  assert.ok(calls.some((c) => c.url.endsWith("answerCallbackQuery")));
+  assert.ok(calls.some((c) => c.url.endsWith("editMessageReplyMarkup") && c.body.message_id === 99));
+  const post = calls.filter((c) => c.url.endsWith("/issues/50/comments")).at(-1);
+  assert.equal(post.body.body, `installed: yes\n\n<!-- tg:${user.tg} -->`);
+  assert.match(replies().at(-1), /Noted, thanks/);
+  await tgPost("/installed no");
+  assert.match(calls.filter((c) => c.url.endsWith("/issues/50/comments")).at(-1).body.body, /^installed: no/);
+});
+
+test("webhook and command menu are upgraded once", async () => {
+  await tgPost("/help"); await tgPost("/help");
+  const hooks = calls.filter((c) => c.url.endsWith("setWebhook"));
+  assert.equal(hooks.length, 1);
+  assert.deepEqual(hooks[0].body.allowed_updates, ["message", "callback_query"]);
+  assert.equal(hooks[0].body.url, "https://w/telegram");
+  assert.ok(calls.find((c) => c.url.endsWith("setMyCommands")).body.commands.some((c) => c.command === "installed"));
 });

@@ -49,13 +49,14 @@ URL=$($W deploy 2>&1 | tee /dev/stderr | grep -Eo 'https://[a-z0-9.-]+\.workers\
 echo "5/6  Connecting Telegram to $URL/telegram…"
 curl -fsS "https://api.telegram.org/bot$BOT/setWebhook" \
   --data-urlencode "url=$URL/telegram" --data-urlencode "secret_token=$WEBHOOK_SECRET" \
-  --data-urlencode 'allowed_updates=["message"]' >/dev/null
+  --data-urlencode 'allowed_updates=["message","callback_query"]' >/dev/null
 curl -fsS "https://api.telegram.org/bot$BOT/setMyCommands" -H "Content-Type: application/json" -d '{"commands":[
  {"command":"join","description":"Join the waitlist: /join Your app name"},
- {"command":"status","description":"Your place or your circle"},
+ {"command":"status","description":"Your place, or your circle's days left"},
  {"command":"app","description":"Register your app: /app package.name App Name"},
  {"command":"feedback","description":"Feedback: /feedback package.name: text"},
  {"command":"fixed","description":"Your fix: /fixed package.name: what changed"},
+ {"command":"installed","description":"All circle apps are still on my phone"},
  {"command":"leave","description":"Leave the waitlist"}]}' >/dev/null
 BOT_NAME=$(curl -fsS "https://api.telegram.org/bot$BOT/getMe" | grep -Eo '"username":"[^"]+"' | cut -d'"' -f4)
 

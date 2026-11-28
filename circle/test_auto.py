@@ -153,3 +153,37 @@ class TelegramTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CheckinTests(unittest.TestCase):
+    CFG2 = {**CFG, "checkin_days": [3, 7, 11]}
+
+    def test_asks_once_per_checkin_day_with_buttons(self):
+        c = circle_state("running", start="2026-12-02")
+        c["reminded"] = [5, 9, 12]
+        acts = auto.plan(self.CFG2, [c], [], {50: APPS}, date(2026, 12, 4))  # day 3
+        ci = [a for a in acts if a.get("buttons") == "checkin"]
+        self.assertEqual(len(ci), 1)
+        self.assertIn("Day 3 of 14 check-in", ci[0]["body"])
+        self.assertIn("installed: yes", ci[0]["body"])
+        self.assertEqual(auto.plan(self.CFG2, [c], [], {50: APPS}, date(2026, 12, 4)), [])
+
+    def test_missed_runs_do_not_send_a_burst(self):
+        c = circle_state("running", start="2026-12-02")
+        c["reminded"] = [5, 9, 12]
+        acts = auto.plan(self.CFG2, [c], [], {50: APPS}, date(2026, 12, 9))  # day 8: 3 and 7 both due
+        self.assertEqual(sum(1 for a in acts if a.get("buttons")), 1)
+        self.assertIn("ci3", c["reminded"]); self.assertIn("ci7", c["reminded"])
+
+    def test_progress_saved_for_the_bot(self):
+        c = circle_state("running", start="2026-12-02")
+        c["reminded"] = [5, 9, 12, "ci3", "ci7", "ci11"]
+        cm = APPS + [com(9, "bob", "installed: yes", "2026-12-04"), com(10, "cat", "installed: no", "2026-12-05")]
+        auto.plan(self.CFG2, [c], [], {50: cm}, date(2026, 12, 6))
+        self.assertEqual(c["progress"]["bob"]["installed"], {"date": "2026-12-04", "ok": True})
+        self.assertFalse(c["progress"]["cat"]["installed"]["ok"])
+        self.assertIsNone(c["progress"]["ann"]["installed"])
+        self.assertEqual(c["progress"]["ann"]["short"], ["com.bob.b", "com.cat.c", "com.dan.d"])
+        page = auto.C.render_page(c, auto.C.parse_comments(cm, {"ann", "bob", "cat", "dan"}), date(2026, 12, 6))
+        self.assertIn("✓ day 3", page)
+        self.assertIn("✗ removed · day 4", page)

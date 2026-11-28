@@ -30,7 +30,7 @@ LOOKS_LIKE_CMD = re.compile(r"^\s*(app\s*:|(feedback|fixed)\s*:|(feedback|fixed)
 
 def load_config() -> dict:
     cfg = {"group_url": "", "group_email": "", "size": 15, "min_size": 14, "wait_days": 7,
-           "start_after": 4, "remind_days": [5, 9, 12]}
+           "start_after": 4, "remind_days": [5, 9, 12], "checkin_days": [3, 7, 11]}
     if CONFIG.exists():
         cfg.update(json.loads(CONFIG.read_text()))
     return cfg
@@ -76,9 +76,19 @@ def msg_circle(cid: str, members: list[str], cfg: dict) -> str:
             f"- Really use each app a few times. Post at least {C.MIN_FEEDBACK} reports per app, one per line:\n"
             f"  `feedback the.package.name: what you found`\n"
             f"- Fixed something? `fixed your.package.name: what you changed`\n"
+            f"- On days {', '.join(map(str, cfg.get('checkin_days', [3, 7, 11])))} I'll ask whether every app is still installed. "
+            f"Answer with `installed: yes` (Telegram: tap the button).\n"
             f"- Don't leave the group until you have production access.\n\n"
             f"Everything is automatic: the page updates after each comment, reminders come here.\n\n"
             + " ".join(C.mention(m) for m in members))
+
+
+def msg_checkin(day: int, c: dict) -> str:
+    left = C.DAYS - day
+    return (f"📲 **Day {day} of 14 check-in.** Are all the circle's apps still installed on your phone?\n\n"
+            f"Reply with `installed: yes` if they are, or `installed: no` if you removed one — then reinstall it "
+            f"from {C.SITE}circles/{c['id']}.html. The test only counts while testers keep the apps "
+            f"({left} day{'s' if left != 1 else ''} to go).")
 
 
 HINT = ("🤖 I couldn't read a command in this comment. Use one per line:\n"
@@ -128,6 +138,7 @@ def plan(cfg: dict, circles: list[dict], waitlist: list[dict], comments: dict[in
         issue = c["tracking_issue"]
         c.setdefault("reminded", [])
         c.setdefault("hinted", [])
+        c["progress"] = C.progress(parsed, members)
 
         # Hints for unreadable commands.
         for com in cm:
@@ -167,6 +178,12 @@ def plan(cfg: dict, circles: list[dict], waitlist: list[dict], comments: dict[in
             day = C.day_of(c, today) or 1
             started = days_between(c["start_date"], today) + 1
             lag = C.laggards(C.engagement(parsed, members))
+            due = [d for d in cfg.get("checkin_days", []) if day >= d and f"ci{d}" not in c["reminded"]]
+            if due:  # a missed run never sends a burst: mark all due days, ask once
+                c["reminded"] += [f"ci{d}" for d in due]
+                if started <= C.DAYS:
+                    acts.append({"type": "comment", "issue": issue, "buttons": "checkin",
+                                 "body": msg_checkin(day, c)})
             for d in cfg["remind_days"]:
                 if day >= d and d not in c["reminded"]:
                     c["reminded"].append(d)
@@ -230,13 +247,13 @@ def tg_recipients(issue: int, body: str, circles: list[dict], waitlist: list[dic
     return sorted({u for u in owners if C.is_tg(u)})
 
 
-def notify(users: list[str], text: str) -> None:
+def notify(users: list[str], text: str, buttons: str | None = None) -> None:
     """Forward a bot message to Telegram members through the Worker (no-op when not configured)."""
     url, secret = os.environ.get("TG_NOTIFY_URL"), os.environ.get("TG_NOTIFY_SECRET")
     if not (url and secret and users):
         return
     for u in users:
-        req = urllib.request.Request(url, data=json.dumps({"to": u, "text": text}).encode(),
+        req = urllib.request.Request(url, data=json.dumps({"to": u, "text": text, **({"buttons": buttons} if buttons else {})}).encode(),
                                      headers={"Content-Type": "application/json", "Authorization": f"Bearer {secret}",
                                               "User-Agent": "circle-bot/1.0 (+github.com/walkmn/google-play-closed-testing)"})
         try:
@@ -259,7 +276,7 @@ def execute(acts: list[dict], circles: list[dict], cfg: dict, today: date, dry: 
             continue
         if a["type"] == "comment":
             C.gh("issue", "comment", str(a["issue"]), "-R", C.REPO, "--body", a["body"])
-            notify(tg_recipients(a["issue"], a["body"], circles, waitlist), a["body"])
+            notify(tg_recipients(a["issue"], a["body"], circles, waitlist), a["body"], a.get("buttons"))
         elif a["type"] == "label":
             for lab in a["add"]:
                 C.gh("label", "create", lab, "-R", C.REPO, "--force", "--color", "0b7a53")

@@ -20,7 +20,8 @@ export const HELP = `Commands:
 Inside a circle:
 /app your.package.name App Name — register your app (once)
 /feedback other.package.name: what you found
-/fixed your.package.name: what you changed`;
+/fixed your.package.name: what you changed
+/installed — all the circle's apps are still on my phone`;
 
 export function intro(env) {
   return `👋 Free testers for Google Play closed testing.
@@ -47,6 +48,8 @@ export function plain(md) {
     .replace(/Just close this issue\./g, "Send /leave.")
     .replace(/Reply in this issue with one line:\s*\n\s*app: your\.package\.name Your App Name/g,
       "Send me: /app your.package.name Your App Name")
+    .replace(/Reply with installed: yes[^\n]*?, or installed: no if you removed one — then reinstall it from (\S+)\./g,
+      "Tap a button below. Removed one? Reinstall it from $1 first.")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
@@ -72,6 +75,47 @@ export function circleLine(cmd, arg) {
   return { line: `${cmd} ${m[1]}: ${m[2].replace(/\s+/g, " ").trim()}` };
 }
 
+const DAYS = 14, MIN_FEEDBACK = 2, DAY_MS = 864e5;
+const fmtDay = (ms) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+export const CHECKIN_KEYBOARD = { inline_keyboard: [[
+  { text: "✅ Yes, all installed", callback_data: "ci:yes" },
+  { text: "I removed one", callback_data: "ci:no" }]] };
+
+// /status for a circle member, from circles/<id>.json (apps, start_date, progress written by circle/auto.py).
+export function circleStatus(tg, id, circle, site, now = Date.now()) {
+  const page = `${site}circles/${id}.html`;
+  const apps = circle.apps || {};
+  const own = Object.values(apps).some((a) => a.owner === tg);
+  const ownLine = own ? "" : "\n\nYour app isn't registered yet: /app your.package.name App Name";
+  if (circle.status === "done")
+    return `Circle ${id} finished its 14 days. Apply for production access in Play Console, and stay in the Google Group until you get it.\n\nLive page: ${page}`;
+  if (circle.status !== "running" || !circle.start_date)
+    return `Circle ${id} is getting ready: ${Object.keys(apps).length} of ${(circle.members || []).length} apps posted. Day 1 starts when everyone has posted their app — I'll message you.${ownLine}\n\nLive page: ${page}`;
+  const start = Date.parse(circle.start_date + "T00:00:00Z");
+  const today = Date.parse(new Date(now).toISOString().slice(0, 10) + "T00:00:00Z");
+  const day = Math.min(DAYS, Math.max(1, Math.floor((today - start) / DAY_MS) + 1));
+  const left = DAYS - day, last = fmtDay(start + (DAYS - 1) * DAY_MS);
+  const others = Object.entries(apps).filter(([, a]) => a.owner !== tg);
+  const p = (circle.progress || {})[tg] || { short: others.map(([pkg]) => pkg), installed: null };
+  const short = others.filter(([pkg]) => p.short.includes(pkg));
+  const name = (pkg) => apps[pkg]?.name || pkg;
+  const fb = short.length
+    ? `Feedback: ${others.length - short.length} of ${others.length} apps have ${MIN_FEEDBACK}+ reports from you. Still short: ${short.map(([pkg]) => name(pkg)).join(", ")}.`
+    : `Feedback: done — all ${others.length} apps have ${MIN_FEEDBACK}+ reports from you.`;
+  const ci = p.installed;
+  const inst = !ci ? "Apps installed: not confirmed yet — send /installed when they all are."
+    : ci.ok ? `Apps installed: ✓ confirmed ${fmtDay(Date.parse(ci.date + "T00:00:00Z"))}.`
+    : "Apps installed: ✗ you said you removed one. Reinstall it from the live page, then send /installed.";
+  return `Circle ${id} · day ${day} of ${DAYS} · ${left ? `${left} day${left === 1 ? "" : "s"} left (last day ${last})` : "last day today"}
+
+Keep all ${others.length} apps installed and stay in the Google Group until then.
+
+${fb}
+${inst}${ownLine}
+
+Live page: ${page}`;
+}
+
 // ---------- I/O helpers ----------
 
 async function tg(env, method, payload) {
@@ -81,7 +125,7 @@ async function tg(env, method, payload) {
   return r.json();
 }
 
-const say = (env, chat, text) => tg(env, "sendMessage", { chat_id: chat, text, disable_web_page_preview: true });
+const say = (env, chat, text, extra = {}) => tg(env, "sendMessage", { chat_id: chat, text, disable_web_page_preview: true, ...extra });
 
 async function gh(env, path, init = {}) {
   const r = await fetch(`https://api.github.com/repos/${env.REPO}${path}`, {
@@ -157,11 +201,13 @@ export async function handleMessage(env, msg) {
 
   if (c.cmd === "status") {
     const info = await circleOf(env, user);
-    if (info?.id) return say(env, chat, `You're in circle ${info.id}. Live page: ${env.SITE}circles/${info.id}.html`);
+    if (info?.id) return say(env, chat, circleStatus(user.tg, info.id, info.circle, env.SITE));
     if (info?.issue?.state !== "open") return say(env, chat, "You're not on the waitlist. /join to sign up.");
     const s = await repoJson(env, "circles/status.json").catch(() => null);
     return say(env, chat, `You're on the waitlist.${s ? ` ${s.waiting} of ${s.size} developers are waiting.` : ""} I'll message you when your circle starts.`);
   }
+
+  if (c.cmd === "installed") return checkin(env, chat, user, !/^(no|removed)\b/i.test(c.arg));
 
   if (["app", "feedback", "fixed"].includes(c.cmd)) {
     const r = circleLine(c.cmd, c.arg);
@@ -177,10 +223,51 @@ export async function handleMessage(env, msg) {
   return say(env, chat, HELP);
 }
 
+// "Are all apps still installed?" — from /installed or the check-in buttons; recorded in the circle issue.
+async function checkin(env, chat, user, ok) {
+  const info = user?.issue ? await circleOf(env, user) : null;
+  if (!info?.id || info.circle.status !== "running") return say(env, chat, "There's nothing to confirm right now — check-ins happen while your circle's 14 days run.");
+  await gh(env, `/issues/${info.circle.tracking_issue}/comments`, { method: "POST",
+    body: JSON.stringify({ body: `installed: ${ok ? "yes" : "no"}\n\n<!-- tg:${user.tg} -->` }) });
+  const page = `${env.SITE}circles/${info.id}.html`;
+  return say(env, chat, ok
+    ? `✓ Noted, thanks. Keep them installed until day 14. /status shows how many days are left.`
+    : `Noted. Please reinstall it today: open its Opt in link on ${page}, install it from Play, then send /installed. The test only counts while testers keep the apps.`);
+}
+
+export async function handleCallback(env, q) {
+  await tg(env, "answerCallbackQuery", { callback_query_id: q.id });
+  const chat = q.message?.chat?.id;
+  if (!chat || !/^ci:(yes|no)$/.test(q.data || "")) return;
+  await tg(env, "editMessageReplyMarkup", { chat_id: chat, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
+  return checkin(env, chat, await getUser(env, chat), q.data === "ci:yes");
+}
+
+export const COMMANDS = [
+  { command: "join", description: "Join the waitlist: /join Your app name" },
+  { command: "status", description: "Your place, or your circle's days left" },
+  { command: "app", description: "Register your app: /app package.name App Name" },
+  { command: "feedback", description: "Feedback: /feedback package.name: text" },
+  { command: "fixed", description: "Your fix: /fixed package.name: what changed" },
+  { command: "installed", description: "All circle apps are still on my phone" },
+  { command: "leave", description: "Leave the waitlist" }];
+const SETUP_VERSION = "2";
+
+// Bring the webhook (button taps need callback_query) and the command menu up to date once per
+// SETUP_VERSION, with the bot's own token, so a redeploy is enough — no manual Telegram API calls.
+export async function ensureSetup(env, origin) {
+  if ((await env.USERS.get("setup:version")) === SETUP_VERSION) return;
+  await tg(env, "setWebhook", { url: `${origin}/telegram`, secret_token: env.WEBHOOK_SECRET,
+    allowed_updates: ["message", "callback_query"] });
+  await tg(env, "setMyCommands", { commands: COMMANDS });
+  await env.USERS.put("setup:version", SETUP_VERSION);
+}
+
 export async function handleNotify(env, body) {
   const chat = await env.USERS.get(`tg:${body.to}`);
   if (!chat) return false;
-  await say(env, chat, `${plain(body.text)}\n\n—\nIn Telegram use /app, /feedback and /fixed here instead of posting on GitHub.`);
+  if (body.buttons === "checkin") await say(env, chat, plain(body.text), { reply_markup: CHECKIN_KEYBOARD });
+  else await say(env, chat, `${plain(body.text)}\n\n—\nIn Telegram use /app, /feedback and /fixed here instead of posting on GitHub.`);
   return true;
 }
 
@@ -191,6 +278,12 @@ export default {
     if (url.pathname === "/telegram") {
       if (request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) return new Response("forbidden", { status: 403 });
       const update = await request.json();
+      await ensureSetup(env, url.origin).catch((e) => console.error("setup", e));
+      if (update.callback_query) {
+        try { await handleCallback(env, update.callback_query); }
+        catch (e) { console.error(e); const c = update.callback_query.message?.chat?.id; if (c) await say(env, c, "Something went wrong on my side — please send /installed instead."); }
+        return new Response("ok");
+      }
       const msg = update.message;
       if (msg?.text) {
         try { await handleMessage(env, msg); }
@@ -200,6 +293,7 @@ export default {
     }
     if (url.pathname === "/notify") {
       if (request.headers.get("Authorization") !== `Bearer ${env.NOTIFY_SECRET}`) return new Response("forbidden", { status: 403 });
+      await ensureSetup(env, url.origin).catch((e) => console.error("setup", e));
       const ok = await handleNotify(env, await request.json());
       return new Response(ok ? "sent" : "unknown member", { status: ok ? 200 : 404 });
     }

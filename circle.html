@@ -74,7 +74,7 @@
      "name": "Do I have to run or check anything?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "No. A bot welcomes you, forms the circle, starts the 14 days, reminds people who are behind, answers wrongly formatted commands and posts the final summary. You only follow the bot's messages in Telegram or notifications from GitHub."
+      "text": "No. A bot welcomes you, forms the circle, starts the 14 days, checks that everyone keeps the apps installed, reminds people who are behind, answers wrongly formatted commands and posts the final summary. You only follow the bot's messages in Telegram or notifications from GitHub."
      }
     }
    ]
@@ -109,7 +109,7 @@
 <li><div><b>Sign up.</b> In Telegram send <code>/join Your app name</code> to the bot, or fill in the one-line GitHub form. A bot replies with your place in the line.</div></li>
 <li><div><b>Circle forms automatically.</b> When 15 developers are waiting (or 14 who have waited a week), the bot opens a circle issue and notifies everyone.</div></li>
 <li><div><b>5-minute setup.</b> Join the circle's Google Group, add the group as testers of your closed track in Play Console, and post one line: <code>app: your.package.name App Name</code>.</div></li>
-<li><div><b>14 days of testing.</b> Day 1 starts when everyone has posted their app (or after 4 days). Opt in to each app from the circle page, install it, use it a few times.</div></li>
+<li><div><b>14 days of testing.</b> Day 1 starts when everyone has posted their app (or after 4 days). Opt in to each app from the circle page, install it, use it a few times. On days 3, 7 and 11 the bot asks whether every app is still installed — one tap to answer; <code>/status</code> shows the days left.</div></li>
 <li><div><b>Send feedback.</b> At least 2 reports per app, one line each: <code>feedback other.package.name: what you found</code>. When you fix something in your own app: <code>fixed your.package.name: what you changed</code>.</div></li>
 <li><div><b>Finish and apply.</b> On day 15 the bot posts a summary with your feedback file. Import it into the <a href="./">tracker</a> and it drafts your production access answers from real feedback.</div></li>
 </ol>
@@ -138,7 +138,7 @@
   <details class="ui-disclosure"><summary class="ui-dim ui-focus">What is public?<span class="ui-chevron" aria-hidden="true"></span></summary><p>Your GitHub username, your app's package name and name, and the feedback lines posted in the circle issue. Emails stay inside the Google Group and are never posted on GitHub.</p></details>
   <details class="ui-disclosure"><summary class="ui-dim ui-focus">What if someone leaves?<span class="ui-chevron" aria-hidden="true"></span></summary><p>Circles have about 15 members, so each app has around 14 potential testers — a margin above 12. Still, if you see your opted-in count drop below 12 in Play Console, say so in the circle issue.</p></details>
   <details class="ui-disclosure"><summary class="ui-dim ui-focus">Can I leave the waitlist?<span class="ui-chevron" aria-hidden="true"></span></summary><p>Yes. In Telegram send <code>/leave</code> to the bot; on GitHub close your sign-up issue. The bot won't pick you.</p></details>
-  <details class="ui-disclosure"><summary class="ui-dim ui-focus">Do I have to run or check anything?<span class="ui-chevron" aria-hidden="true"></span></summary><p>No. A bot welcomes you, forms the circle, starts the 14 days, reminds people who are behind, answers wrongly formatted commands and posts the final summary. You only follow the bot's messages in Telegram or notifications from GitHub.</p></details>
+  <details class="ui-disclosure"><summary class="ui-dim ui-focus">Do I have to run or check anything?<span class="ui-chevron" aria-hidden="true"></span></summary><p>No. A bot welcomes you, forms the circle, starts the 14 days, checks that everyone keeps the apps installed, reminds people who are behind, answers wrongly formatted commands and posts the final summary. You only follow the bot's messages in Telegram or notifications from GitHub.</p></details>
 </div>
 <div class="actions">
   <a class="btn ui-press ui-focus" href="https://t.me/ClosedTestingCircleBot" data-goatcounter-click="join-tg-circlepage-bottom">Join via Telegram</a>
