@@ -29,85 +29,124 @@
 </script>
 <style>
 :root {
-  --bg: #f6f5f2; --surface: #ffffff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e2e0da;
-  --accent: #0b7a53; --accent-ink: #ffffff; --warn: #a15c00; --warn-bg: #fff4e0;
-  --bad: #b42318; --ok-bg: #e7f5ee; --radius: 10px;
-  font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: #f5f6f3; --surface: #ffffff; --surface-2: #f0f2ee; --ink: #16201b; --muted: #5f6a64; --line: #e1e5df;
+  --accent: #0b7a53; --accent-2: #12a06d; --accent-ink: #ffffff; --accent-soft: #e3f3ea;
+  --warn: #9a5800; --warn-bg: #fff3df; --bad: #b42318; --ok-bg: #e6f4ec;
+  --radius: 14px; --shadow: 0 1px 2px rgba(16,32,24,.05), 0 8px 24px -12px rgba(16,32,24,.12);
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #151513; --surface: #1f1f1c; --ink: #ecebe6; --muted: #a09e97; --line: #34332f;
-    --accent: #3fbf8a; --accent-ink: #0d1f17; --warn: #f0b35a; --warn-bg: #3a2c14; --bad: #ff8a80; --ok-bg: #16301f; }
+  :root { --bg: #0f1311; --surface: #171c19; --surface-2: #1d2320; --ink: #e9eee9; --muted: #9aa69f; --line: #2a322e;
+    --accent: #3fbf8a; --accent-2: #5fd6a1; --accent-ink: #062014; --accent-soft: #15291f;
+    --warn: #f0b35a; --warn-bg: #33270f; --bad: #ff8a80; --ok-bg: #15291f; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.6); }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; font-size: 16px; }
-header, main, footer { max-width: 860px; margin: 0 auto; padding: 0 16px; }
-header { padding-top: 28px; padding-bottom: 8px; }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.95rem; margin-bottom: 18px; }
-.guides { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
-@media (max-width: 700px) { .guides { grid-template-columns: 1fr; } }
-.guides a { display: block; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 14px; text-decoration: none; color: var(--ink); }
-.guides a b { display: block; margin-bottom: 4px; }
-.guides a span { color: var(--muted); font-size: 0.9rem; }
-.guides a:hover { border-color: var(--accent); }
-h1 { font-size: 1.9rem; margin: 0 0 6px; letter-spacing: -0.01em; }
-header p { color: var(--muted); margin: 0; max-width: 60ch; }
-nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 24px auto 0; max-width: 860px; padding: 0 16px; position: sticky; top: 0; background: var(--bg); padding-top: 8px; padding-bottom: 8px; z-index: 2; }
-nav button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; font: inherit; font-size: 0.92rem; }
-nav button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-section { display: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin: 12px 0 24px; }
-section.active { display: block; }
-h2 { margin: 0 0 4px; font-size: 1.3rem; }
-h3 { margin: 22px 0 8px; font-size: 1.02rem; }
-.lead { color: var(--muted); margin: 0 0 18px; }
-label { display: block; font-weight: 600; font-size: 0.92rem; margin: 14px 0 4px; }
-label.inline { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 6px 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.55; font-size: 16px; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 520px; z-index: -1;
+  background: radial-gradient(60% 70% at 15% 0%, var(--accent-soft), transparent 70%), radial-gradient(40% 50% at 95% 10%, var(--accent-soft), transparent 70%); opacity: .9; }
+a { color: var(--accent); text-underline-offset: 3px; }
+.topbar { max-width: 920px; margin: 0 auto; padding: 18px 16px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: .98rem; color: var(--ink); text-decoration: none; }
+.toplinks { display: flex; gap: 18px; font-size: .92rem; }
+.toplinks a { color: var(--muted); text-decoration: none; }
+.toplinks a:hover { color: var(--ink); }
+@media (max-width: 600px) { .toplinks a.opt { display: none; } }
+header, main, footer, .faq { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 44px; padding-bottom: 8px; }
+.eyebrow { display: inline-block; font-size: .82rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 4px 11px; margin-bottom: 14px; }
+h1 { font-size: clamp(2rem, 4.6vw, 2.9rem); line-height: 1.1; margin: 0 0 14px; letter-spacing: -0.025em; max-width: 18ch; }
+header p.sub { color: var(--muted); margin: 0; max-width: 58ch; font-size: 1.08rem; }
+.circle { display: flex; gap: 18px; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: var(--radius); padding: 18px 20px; margin-top: 26px; }
+.circle .ic { flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--accent-soft); display: grid; place-items: center; font-size: 1.3rem; }
+.circle .txt { flex: 1; color: var(--muted); }
+.circle .txt b { color: var(--ink); display: block; margin-bottom: 2px; font-size: 1.02rem; }
+.circle .btn { margin: 0; white-space: nowrap; text-decoration: none; }
+@media (max-width: 640px) { .circle { flex-direction: column; align-items: flex-start; } .circle .ic { display: none; } }
+nav { display: flex; gap: 4px; flex-wrap: wrap; margin: 30px auto 0; max-width: 888px; padding: 5px; position: sticky; top: 8px; z-index: 2;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); width: calc(100% - 32px); }
+nav button { border: 0; background: transparent; color: var(--muted); border-radius: 999px; padding: 8px 14px; cursor: pointer; font: inherit; font-size: .92rem; font-weight: 500; transition: background .15s, color .15s; }
+nav button:hover { color: var(--ink); background: var(--surface-2); }
+nav button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+@media (max-width: 640px) { nav { border-radius: 16px; position: static; } }
+section { display: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; margin: 16px 0 28px; }
+section.active { display: block; animation: rise .25s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { section.active { animation: none; } html { scroll-behavior: auto; } }
+@media (max-width: 600px) { section { padding: 20px 16px; } }
+h2 { margin: 0 0 6px; font-size: 1.4rem; letter-spacing: -0.01em; }
+h3 { margin: 24px 0 8px; font-size: 1.04rem; }
+.lead { color: var(--muted); margin: 0 0 20px; max-width: 65ch; }
+label { display: block; font-weight: 600; font-size: .9rem; margin: 16px 0 6px; }
+label.inline { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin: 4px 0; padding: 7px 8px; border-radius: 8px; font-size: .96rem; }
+label.inline:hover { background: var(--surface-2); }
 input[type=text], input[type=email], input[type=url], input[type=date], input[type=number], select, textarea {
-  width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
-textarea { min-height: 70px; resize: vertical; }
-input[type=checkbox] { margin-top: 4px; accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; transition: border-color .15s, box-shadow .15s; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+textarea { min-height: 80px; resize: vertical; }
+input[type=checkbox] { margin-top: 3px; accent-color: var(--accent); width: 17px; height: 17px; flex: none; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
-.btn { display: inline-block; border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 8px; padding: 9px 16px; font: inherit; font-weight: 600; cursor: pointer; margin-top: 14px; }
+.btn { display: inline-block; border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 10px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; margin-top: 16px; transition: transform .1s, filter .15s; }
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: translateY(1px); }
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
-.verdict { border-radius: 8px; padding: 12px 14px; margin-top: 16px; }
+.btn.ghost:hover { background: var(--surface-2); filter: none; }
+.verdict { border-radius: 10px; padding: 14px 16px; margin-top: 18px; }
 .verdict.ok { background: var(--ok-bg); }
 .verdict.warn { background: var(--warn-bg); }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
 @media (max-width: 600px) { .stats { grid-template-columns: 1fr; } }
-.stat { border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
-.stat b { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
-.stat span { color: var(--muted); font-size: 0.88rem; }
-.bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 8px; }
-.bar i { display: block; height: 100%; background: var(--accent); }
-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.93rem; }
-th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 7px 6px; vertical-align: top; }
-th { color: var(--muted); font-weight: 600; }
+.stat { background: var(--surface-2); border-radius: 12px; padding: 14px 16px; }
+.stat b { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.stat span { color: var(--muted); font-size: .88rem; }
+.bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 99px; transition: width .4s; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .93rem; }
+th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 9px 6px; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: .85rem; }
 td button { border: 0; background: none; color: var(--bad); cursor: pointer; font: inherit; }
-.group { margin-top: 18px; }
-.group h3 { display: flex; justify-content: space-between; }
-.group h3 small { color: var(--muted); font-weight: 400; }
-.hint { color: var(--muted); font-size: 0.86rem; display: block; }
-pre.out { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px; font: 0.9rem/1.5 ui-monospace, Menlo, monospace; max-height: 520px; overflow: auto; }
+.group { margin-top: 22px; }
+.group h3 { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.group h3 small { color: var(--muted); font-weight: 500; font-size: .85rem; background: var(--surface-2); border-radius: 999px; padding: 2px 10px; }
+.hint { color: var(--muted); font-size: .86rem; display: block; margin-top: 6px; }
+pre.out { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 16px; font: .88rem/1.55 ui-monospace, Menlo, monospace; max-height: 520px; overflow: auto; }
 .empty { color: var(--muted); font-style: italic; }
-.circle { display: flex; gap: 16px; align-items: center; justify-content: space-between; background: var(--ok-bg); border-radius: var(--radius); padding: 14px 16px; margin-top: 18px; }
-.circle .btn { margin: 0; white-space: nowrap; text-decoration: none; }
-@media (max-width: 600px) { .circle { flex-direction: column; align-items: flex-start; } }
-.faq { max-width: 860px; margin: 0 auto 24px; padding: 0 16px; }
-.faq h2 { margin: 28px 0 8px; }
-.faq h3 { margin: 18px 0 4px; }
-.faq p { margin: 0; color: var(--ink); max-width: 70ch; }
-footer { color: var(--muted); font-size: 0.85rem; padding-bottom: 40px; }
-footer button { font: inherit; }
-a { color: var(--accent); }
+.faq { margin-top: 56px; }
+.faq h2 { font-size: 1.6rem; margin: 0 0 14px; }
+.faq > h2 ~ h2 { margin-top: 48px; }
+.guides { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 760px) { .guides { grid-template-columns: 1fr; } }
+.guides a { display: block; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 18px; text-decoration: none; color: var(--ink); box-shadow: var(--shadow); transition: transform .15s, border-color .15s; }
+.guides a b { display: block; margin-bottom: 6px; }
+.guides a b::after { content: " →"; color: var(--accent); }
+.guides a span { color: var(--muted); font-size: .92rem; }
+.guides a:hover { border-color: var(--accent); transform: translateY(-2px); }
+.qa { display: grid; gap: 10px; }
+.qa details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 18px; transition: border-color .15s; }
+.qa details[open] { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.qa summary { cursor: pointer; list-style: none; padding: 16px 28px 16px 0; font-weight: 600; position: relative; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary::after { content: "+"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-size: 1.3rem; color: var(--accent); font-weight: 400; transition: transform .2s; }
+.qa details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+.qa details p { margin: 0 0 16px; color: var(--muted); max-width: 70ch; }
+footer { color: var(--muted); font-size: .86rem; padding-top: 28px; padding-bottom: 48px; margin-top: 56px; border-top: 1px solid var(--line); }
+footer .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+footer .actions .btn { margin-top: 0; font-size: .88rem; padding: 8px 14px; }
 </style>
 </head>
 <body>
+<div class="topbar">
+  <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28"> Closed Testing Tracker</a>
+  <div class="toplinks"><a href="circle.html">Testing circles</a><a class="opt" href="#guides">Guides</a><a class="opt" href="#faq">FAQ</a></div>
+</div>
 <header>
-  <div class="brand"><img src="favicon.svg" alt="" width="28" height="28"> Closed Testing Tracker</div>
+  <span class="eyebrow">Free · no login · nothing leaves your browser</span>
   <h1>Google Play closed testing: 12 testers, 14 days</h1>
-  <p>Get your app through Google Play closed testing and production access the honest way: track the test, prove real engagement, and fix what reviewers check. Free, no login — everything stays in your browser.</p>
+  <p class="sub">Get your app through Google Play closed testing and production access the honest way: track the test, prove real engagement, and fix what reviewers check.</p>
   <div class="circle">
-    <div><b>Need testers?</b> Join a free mutual testing circle: about 15 indie developers test each other's apps for 14 days and send real feedback. Fully automatic, no payments, no fake installs. <a href="circle.html">How it works</a><span id="waitCount"></span></div>
+    <div class="ic" aria-hidden="true">🤝</div>
+    <div class="txt"><b>Need testers?</b> Join a free mutual testing circle: about 15 indie developers test each other's apps for 14 days and send real feedback. Fully automatic, no payments, no fake installs. <a href="circle.html">How it works</a><span id="waitCount"></span></div>
     <a class="btn" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" target="_blank" rel="noopener" data-goatcounter-click="join-circle-header">Join the waitlist</a>
   </div>
 </header>
@@ -221,33 +260,29 @@ a { color: var(--accent); }
 </section>
 </main>
 
-<article class="faq">
-  <h2>Guides</h2>
+<article class="faq" id="faq-wrap">
+  <h2 id="guides">Guides</h2>
   <div class="guides">
     <a href="guides/production-access-rejected.html"><b>Production access rejected?</b><span>Why “insufficient engagement” happens and how to reapply.</span></a>
     <a href="guides/production-access-questions.html"><b>The application questions</b><span>What Google asks after the closed test and how to answer well.</span></a>
     <a href="guides/14-day-clock-reset.html"><b>Will my 14 days reset?</b><span>What counts toward the 14 days and what can restart them.</span></a>
   </div>
-  <h2>Google Play closed testing — common questions</h2>
-  <h3>Who needs 12 testers for 14 days?</h3>
-  <p>Developers with a personal Google Play developer account created after 13 November 2023. Before the Production track unlocks, you must run a closed test with at least 12 testers who stay opted in for 14 days in a row, then apply for production access in Play Console.</p>
-  <h3>Why was my production access rejected?</h3>
-  <p>The most common reported reason is “insufficient engagement”: testers joined and maybe installed the app, but did not use it, and nothing changed in the app during the test. Collect real feedback, fix something, upload an update, and describe it in the application. The feedback log above is built for exactly that.</p>
-  <h3>What does the production access application ask?</h3>
-  <p>Three groups of questions: about your closed test (how you recruited testers, what they did, what feedback you got and what you changed), about your app (who it is for and what it does), and about production readiness. Specific, honest answers backed by your log work better than generic text.</p>
-  <h3>Should I buy testers?</h3>
-  <p>Installs from paid tester services rarely look like real use, and fake activity can put your account at risk. A mutual testing circle with other indie developers who really open your app and report bugs is safer — and you get useful feedback.</p>
-  <h3>Does pausing the test reset the 14 days?</h3>
-  <p>The days count only while at least 12 testers are opted in. Halting or pausing the closed track can restart the clock, so keep a margin of 15+ testers and don't stop the track.</p>
-  <h3>How long until my app is live?</h3>
-  <p>Roughly three weeks: 14 days of testing, a few days for Google's production access decision, then the usual review of your first production release.</p>
+  <h2 id="faq">Common questions</h2>
+  <div class="qa">
+    <details><summary>Who needs 12 testers for 14 days?</summary><p>Developers with a personal Google Play developer account created after 13 November 2023. Before the Production track unlocks, you must run a closed test with at least 12 testers who stay opted in for 14 days in a row, then apply for production access in Play Console.</p></details>
+    <details><summary>Why was my production access rejected?</summary><p>The most common reported reason is “insufficient engagement”: testers joined and maybe installed the app, but did not use it, and nothing changed in the app during the test. Collect real feedback, fix something, upload an update, and describe it in the application. The feedback log above is built for exactly that.</p></details>
+    <details><summary>What does the production access application ask?</summary><p>Three groups of questions: about your closed test (how you recruited testers, what they did, what feedback you got and what you changed), about your app (who it is for and what it does), and about production readiness. Specific, honest answers backed by your log work better than generic text.</p></details>
+    <details><summary>Should I buy testers?</summary><p>Installs from paid tester services rarely look like real use, and fake activity can put your account at risk. A mutual testing circle with other indie developers who really open your app and report bugs is safer — and you get useful feedback.</p></details>
+    <details><summary>Does pausing the test reset the 14 days?</summary><p>The days count only while at least 12 testers are opted in. Halting or pausing the closed track can restart the clock, so keep a margin of 15+ testers and don't stop the track.</p></details>
+    <details><summary>How long until my app is live?</summary><p>Roughly three weeks: 14 days of testing, a few days for Google's production access decision, then the usual review of your first production release.</p></details>
+  </div>
 </article>
 
 <footer>
   <p>Not affiliated with Google. Requirements change — always confirm in Play Console and the
   <a href="https://support.google.com/googleplay/android-developer/answer/14151465" target="_blank" rel="noopener">official help page</a>.
   This tool never asks for your Play Console login and never provides testers for money.</p>
-  <p><button class="btn ghost" id="exportBtn">Export my data</button>
+  <p class="actions"><button class="btn ghost" id="exportBtn">Export my data</button>
      <button class="btn ghost" id="importBtn">Import</button>
      <button class="btn ghost" id="resetBtn">Reset</button>
      <input type="file" id="importFile" accept="application/json" hidden></p>
