@@ -107,7 +107,7 @@ a { color: var(--accent); }
   <h1>Google Play closed testing: 12 testers, 14 days</h1>
   <p>Get your app through Google Play closed testing and production access the honest way: track the test, prove real engagement, and fix what reviewers check. Free, no login — everything stays in your browser.</p>
   <div class="circle">
-    <div><b>Need testers?</b> Join a mutual testing circle: 15–20 indie developers test each other's apps for 14 days and send real feedback. No payments, no fake installs.</div>
+    <div><b>Need testers?</b> Join a free mutual testing circle: about 15 indie developers test each other's apps for 14 days and send real feedback. Fully automatic, no payments, no fake installs. <a href="circle.html">How it works</a><span id="waitCount"></span></div>
     <a class="btn" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" target="_blank" rel="noopener" data-goatcounter-click="join-circle-header">Join the waitlist</a>
   </div>
 </header>
@@ -151,7 +151,7 @@ a { color: var(--accent); }
       <span class="hint">Play Console → Testing → Closed testing → Testers. Keep a margin: aim for 15+.</span></div>
   </div>
   <div class="stats" id="trackStats"></div>
-  <p class="hint" id="needTesters" hidden>Short on testers? <a href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" target="_blank" rel="noopener" data-goatcounter-click="join-circle-tracker">Join the mutual testing circle waitlist</a>.</p>
+  <p class="hint" id="needTesters" hidden>Short on testers? <a href="circle.html" data-goatcounter-click="circle-from-tracker">Join a free mutual testing circle</a> — 15 developers test each other's apps for 14 days.</p>
 
   <h3>Feedback log</h3>
   <div class="row">
@@ -527,6 +527,9 @@ $("#importFile").addEventListener("change", async (e) => {
 $("#resetBtn").addEventListener("click", () => { if (confirm("Delete everything saved in this browser?")) { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); } });
 
 function render() { renderEligibility(); renderTracker(); renderChecklist(); }
+fetch("circles/status.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((st) => {
+  if (st && st.waiting) $("#waitCount").textContent = ` · ${st.waiting} of ${st.size} already waiting`;
+}).catch(() => {});
 render();
 showTab(state.tab || "eligibility");
 </script>

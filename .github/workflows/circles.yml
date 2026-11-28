@@ -1,0 +1,47 @@
+name: Testing circles
+
+# Runs the whole circle lifecycle with no manual steps: welcomes sign-ups, forms circles,
+# starts the 14 days, posts reminders, answers malformed commands, finishes circles, and
+# republishes circle pages + circles/status.json.
+on:
+  issues:
+    types: [opened, reopened, closed, labeled]
+  issue_comment:
+    types: [created, edited]
+  schedule:
+    - cron: "17 7 * * *"   # daily, 07:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: circles
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    # Skip comments the bot itself posts.
+    if: github.actor != 'github-actions[bot]'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python -m unittest discover -s circle
+      - name: Run circles
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python circle/auto.py
+      - name: Publish changes
+        run: |
+          git add circles
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git -c user.name="circle-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Update testing circles"
+          git push

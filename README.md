@@ -21,7 +21,9 @@ Guides are generated: edit `GUIDES` in `scripts/build_guides.py`, then run `pyth
 
 ## Testing circles (stage 2)
 
-Organizer tool, stdlib Python + `gh` CLI. Design: `docs/stage-2-circles.md`.
+Fully automatic via GitHub Actions (`.github/workflows/circles.yml` → `circle/auto.py`): welcomes sign-ups, forms circles, starts the 14 days, reminds, finishes. One-time setup: put the permanent Google Group link and email in `circle/config.json`. Explainer page: `circle.html`. Design: `docs/stage-2-circles.md`.
+
+Manual fallback (stdlib Python + `gh` CLI):
 
 ```bash
 python3 circle/circle.py waitlist                                   # who signed up

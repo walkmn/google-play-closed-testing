@@ -144,7 +144,7 @@ for g in GUIDES:
 <h1>{escape(g['h1'])}</h1>
 <p class="meta">Updated {DATE}</p>
 {g['body'].strip()}
-<div class="box"><b>Need real testers?</b>Join a mutual testing circle: 15–20 indie developers test each other's apps for 14 days and send feedback. No payments, no fake installs.<br>
+<div class="box"><b>Need real testers?</b>Join a free mutual testing circle: about 15 indie developers test each other's apps for 14 days and send feedback. Fully automatic, no payments, no fake installs. <a href="../circle.html">How it works</a><br>
 <a class="btn" href="{WAITLIST}" rel="noopener" data-goatcounter-click="join-circle-{g['slug']}">Join the waitlist</a></div>
 </article>
 <div class="more">More: {" · ".join(f'<a href="{o["slug"]}.html">{escape(o["h1"])}</a>' for o in GUIDES if o is not g)} · <a href="../">Free closed testing tracker</a></div>
@@ -155,7 +155,7 @@ for g in GUIDES:
 """
     (ROOT / "guides" / f"{g['slug']}.html").write_text(html)
 
-urls = [BASE] + [f"{BASE}guides/{g['slug']}.html" for g in GUIDES]
+urls = [BASE, BASE + "circle.html"] + [f"{BASE}guides/{g['slug']}.html" for g in GUIDES]
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + "".join(f"  <url><loc>{u}</loc><lastmod>{DATE}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 print("ok", len(urls))

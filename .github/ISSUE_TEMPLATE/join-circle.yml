@@ -6,7 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        A circle is 15–20 developers who opt in to each other's closed tests, actually use the apps for 14 days and send feedback. No payments, no fake installs.
+        A circle is about 15 developers who opt in to each other's closed tests, actually use the apps for 14 days and send feedback. No payments, no fake installs.
+        Everything is automatic: a bot replies with your place in line and notifies you when your circle starts. How it works: https://walkmn.github.io/google-play-closed-testing/circle.html
         **This issue is public — don't post your email or other private data here.**
   - type: input
     id: app

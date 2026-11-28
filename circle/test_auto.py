@@ -1,0 +1,124 @@
+"""Run: python3 -m unittest discover -s circle"""
+
+import sys
+import unittest
+from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import auto  # noqa: E402
+
+CFG = {"group_url": "https://groups.google.com/g/circle", "group_email": "circle@googlegroups.com",
+       "size": 4, "min_size": 3, "wait_days": 7, "start_after": 4, "remind_days": [5, 9, 12]}
+
+
+def wl(n, user, created="2026-12-01", labels=("circle-waitlist",)):
+    return {"number": n, "title": "x", "user": user, "created_at": f"{created}T00:00:00Z", "labels": list(labels)}
+
+
+def com(i, user, body, day="2026-12-02"):
+    return {"id": i, "user": user, "created_at": f"{day}T10:00:00Z", "body": body}
+
+
+def circle_state(status="forming", start=None, created="2026-12-01"):
+    return {"id": "c001", "created": created, "status": status, "tracking_issue": 50, "start_date": start,
+            "group_url": CFG["group_url"], "reminded": [], "hinted": [],
+            "members": [{"github": u, "issue": n} for n, u in enumerate(["ann", "bob", "cat", "dan"], 1)]}
+
+
+APPS = [com(1, "ann", "app: com.ann.a Ann"), com(2, "bob", "app: com.bob.b Bob"),
+        com(3, "cat", "app: com.cat.c Cat"), com(4, "dan", "app: com.dan.d Dan")]
+
+
+def types(acts):
+    return [a["type"] for a in acts]
+
+
+class WaitlistTests(unittest.TestCase):
+    def test_welcome_once_with_position(self):
+        acts = auto.plan(CFG, [], [wl(1, "ann"), wl(2, "bob", labels=("circle-waitlist", "welcomed"))], {},
+                         date(2026, 12, 2))
+        self.assertEqual(types(acts), ["comment", "label"])
+        self.assertEqual(acts[0]["issue"], 1)
+        self.assertIn("#1", acts[0]["body"])
+
+    def test_forms_circle_at_size_and_skips_welcome_for_them(self):
+        people = [wl(i, u) for i, u in enumerate(["ann", "bob", "cat", "dan", "eve"], 1)]
+        acts = auto.plan(CFG, [], people, {}, date(2026, 12, 2))
+        self.assertEqual(acts[0]["type"], "create_circle")
+        self.assertEqual([m["user"] for m in acts[0]["members"]], ["ann", "bob", "cat", "dan"])
+        self.assertEqual(acts[0]["id"], "c001")
+        self.assertEqual([a["issue"] for a in acts if a["type"] == "comment"], [5])
+
+    def test_forms_with_min_size_after_wait(self):
+        people = [wl(i, u) for i, u in enumerate(["ann", "bob", "cat"], 1)]
+        self.assertNotIn("create_circle", types(auto.plan(CFG, [], people, {}, date(2026, 12, 3))))
+        self.assertIn("create_circle", types(auto.plan(CFG, [], people, {}, date(2026, 12, 8))))
+
+    def test_no_circle_without_group(self):
+        people = [wl(i, u) for i, u in enumerate(["ann", "bob", "cat", "dan"], 1)]
+        acts = auto.plan({**CFG, "group_url": ""}, [], people, {}, date(2026, 12, 2))
+        self.assertNotIn("create_circle", types(acts))
+
+    def test_flakes_and_current_members_are_not_picked(self):
+        people = [wl(1, "ann", labels=("circle-waitlist", "circle-flake", "welcomed")),
+                  wl(2, "bob", labels=("circle-waitlist", "welcomed"))]
+        acts = auto.plan(CFG, [circle_state()], people, {50: []}, date(2026, 12, 2))
+        self.assertEqual(acts, [])
+
+
+class LifecycleTests(unittest.TestCase):
+    def test_starts_when_all_apps_posted(self):
+        c = circle_state()
+        acts = auto.plan(CFG, [c], [], {50: APPS}, date(2026, 12, 2))
+        self.assertEqual(c["status"], "running")
+        self.assertEqual(c["start_date"], "2026-12-02")
+        self.assertIn("Day 1 of 14", acts[0]["body"])
+
+    def test_reminds_missing_apps_once_then_starts_after_wait(self):
+        c = circle_state()
+        acts = auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 3))
+        self.assertIn("@cat", acts[0]["body"])
+        self.assertEqual(auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 4)), [])
+        acts = auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 5))
+        self.assertEqual(c["status"], "running")
+        self.assertIn("@dan", acts[0]["body"])
+
+    def test_feedback_reminder_on_day_5_only_once(self):
+        c = circle_state("running", "2026-12-01")
+        acts = auto.plan(CFG, [c], [], {50: APPS}, date(2026, 12, 5))
+        self.assertEqual(len(acts), 1)
+        self.assertIn("Day 5", acts[0]["body"])
+        self.assertEqual(auto.plan(CFG, [c], [], {50: APPS}, date(2026, 12, 6)), [])
+
+    def test_finishes_after_14_days(self):
+        c = circle_state("running", "2026-12-01")
+        c["reminded"] = [5, 9, 12]
+        fb = [com(10 + i, u, f"feedback com.ann.a: issue {i}") for i, u in enumerate(["bob", "bob", "cat", "cat", "dan", "dan"])]
+        acts = auto.plan(CFG, [c], [], {50: APPS + fb}, date(2026, 12, 15))
+        self.assertEqual(c["status"], "done")
+        summary = acts[0]["body"]
+        self.assertIn("finished 14 days", summary)
+        self.assertIn("circles/c001-feedback/com.ann.a.json", summary)
+        labels = {a["issue"]: a["add"][0] for a in acts if a["type"] == "label"}
+        self.assertEqual(labels[1], "circle-flake")  # ann gave no feedback at all
+        self.assertEqual(types(acts).count("close"), 5)
+
+    def test_hint_for_broken_command_only_once(self):
+        c = circle_state("running", "2026-12-01")
+        c["reminded"] = [5, 9, 12]
+        cm = APPS + [com(20, "bob", "feedback ann: crashes"), com(21, "bob", "App looks great, thanks!")]
+        acts = auto.plan(CFG, [c], [], {50: cm}, date(2026, 12, 3))
+        self.assertEqual(len(acts), 1)
+        self.assertTrue(acts[0]["body"].startswith("@bob"))
+        self.assertEqual(auto.plan(CFG, [c], [], {50: cm}, date(2026, 12, 3)), [])
+
+    def test_outsider_gets_waitlist_link(self):
+        c = circle_state("running", "2026-12-01")
+        c["reminded"] = [5, 9, 12]
+        acts = auto.plan(CFG, [c], [], {50: APPS + [com(30, "zed", "app: com.zed.z Zed")]}, date(2026, 12, 3))
+        self.assertIn("circle.html", acts[0]["body"])
+
+
+if __name__ == "__main__":
+    unittest.main()

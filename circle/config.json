@@ -1,0 +1,13 @@
+{
+    "group_url": "",
+    "group_email": "",
+    "size": 15,
+    "min_size": 14,
+    "wait_days": 7,
+    "start_after": 4,
+    "remind_days": [
+        5,
+        9,
+        12
+    ]
+}

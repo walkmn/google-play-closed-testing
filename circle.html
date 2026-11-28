@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Testers for Google Play Closed Testing — Mutual Testing Circle</title>
+<meta name="description" content="Need 12 testers for Google Play closed testing? Join a free mutual testing circle: 15 indie developers test each other's apps for 14 days and send real feedback. Fully automatic, no payments, no fake installs.">
+<link rel="canonical" href="https://walkmn.github.io/google-play-closed-testing/circle.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free testers for Google Play closed testing — mutual testing circle">
+<meta property="og:description" content="15 indie developers, 14 days, everyone tests everyone. Real feedback for your production access application.">
+<meta property="og:url" content="https://walkmn.github.io/google-play-closed-testing/circle.html">
+<meta property="og:image" content="https://walkmn.github.io/google-play-closed-testing/icon-192.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b7a53">
+<link rel="stylesheet" href="guides/guide.css">
+<style>
+.count{display:flex;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:22px 0}
+.count b{font-size:2rem;font-variant-numeric:tabular-nums;line-height:1}
+.count .bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.count .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .6s}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 14px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:.9rem}
+code{background:var(--surface);border:1px solid var(--line);padding:1px 5px;border-radius:5px;font-size:.9em}
+.cta{text-align:center;margin:34px 0}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+ {"@type":"Question","name":"Is the testing circle free?","acceptedAnswer":{"@type":"Answer","text":"Yes. You pay with your time: you test the other members' apps and send feedback, they test yours."}},
+ {"@type":"Question","name":"Is a mutual testing circle allowed by Google Play?","acceptedAnswer":{"@type":"Answer","text":"Members are real developers who opt in through Google's official closed testing flow with a Google Group and actually use the apps. Nobody is paid for installs and no activity is automated."}},
+ {"@type":"Question","name":"How long do I wait for a circle?","acceptedAnswer":{"@type":"Answer","text":"A circle starts automatically when 15 developers are waiting, or 14 who have waited a week. The live counter on the page shows the current number."}}
+]}
+</script>
+<script data-goatcounter="https://ognarik.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<main class="wrap">
+<a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28"> Closed Testing Tracker</a>
+<h1>Free testers for Google Play closed testing</h1>
+<p>Join a <b>mutual testing circle</b>: about 15 indie developers who all need the same thing — 12 real testers for 14 days. Everyone opts in to everyone's app, really uses it, and sends feedback. You get your testers <i>and</i> honest evidence for the production access application.</p>
+
+<div class="count" aria-live="polite">
+  <b id="waiting">–</b>
+  <div style="flex:1"><div id="countText">developers waiting for the next circle</div><div class="bar"><i id="countBar"></i></div></div>
+</div>
+
+<div class="cta"><a class="btn" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" data-goatcounter-click="join-circle-circlepage">Join the waitlist</a><br><span class="meta">Takes 1 minute · needs a free GitHub account</span></div>
+
+<h2>How it works</h2>
+<ol class="steps">
+<li><b>Sign up.</b> Fill in the short form (app, device, contact). A bot replies with your place in the line.</li>
+<li><b>Circle forms automatically.</b> When 15 developers are waiting (or 14 who have waited a week), the bot opens a circle issue and notifies everyone.</li>
+<li><b>5-minute setup.</b> Join the circle's Google Group, add the group as testers of your closed track in Play Console, and post one line: <code>app: your.package.name App Name</code>.</li>
+<li><b>14 days of testing.</b> Day 1 starts when everyone has posted their app (or after 4 days). Opt in to each app from the circle page, install it, use it a few times.</li>
+<li><b>Send feedback.</b> At least 2 reports per app, one line each: <code>feedback other.package.name: what you found</code>. When you fix something in your own app: <code>fixed your.package.name: what you changed</code>.</li>
+<li><b>Finish and apply.</b> On day 15 the bot posts a summary with your feedback file. Import it into the <a href="./">tracker</a> and it drafts your production access answers from real feedback.</li>
+</ol>
+
+<h2>Rules</h2>
+<ul>
+<li>Stay opted in to every app and stay in the group for all 14 days — and until you get production access.</li>
+<li>Really use the apps. Installing and forgetting is exactly what Google rejects as “insufficient engagement”.</li>
+<li>Write honest, specific feedback. Members who don't give feedback are not invited to future circles.</li>
+<li>No payments, no emulators, no install-farms, no scripts.</li>
+</ul>
+
+<h2>What you need</h2>
+<ul>
+<li>An app with a closed testing track in Play Console (any state: alpha build is fine).</li>
+<li>An Android phone with the Google account you'll use to join the group.</li>
+<li>A GitHub account — circles are coordinated in public GitHub issues, so there is no new site account and no password to trust us with.</li>
+<li>10–15 minutes a day for two weeks.</li>
+</ul>
+
+<h2>Questions</h2>
+<h3>Is it really free?</h3>
+<p>Yes. You pay with time: you test their apps, they test yours.</p>
+<h3>Is this allowed by Google Play?</h3>
+<p>Members are real developers using Google's official closed testing flow (Google Group + opt-in link) and really using the apps. Nobody is paid for installs and nothing is automated on devices or in Play Console. Google decides on your application — the circle gives you real testers and real feedback to show.</p>
+<h3>What is public?</h3>
+<p>Your GitHub username, your app's package name and name, and the feedback lines posted in the circle issue. Emails stay inside the Google Group and are never posted on GitHub.</p>
+<h3>What if someone leaves?</h3>
+<p>Circles have about 15 members, so each app has around 14 potential testers — a margin above 12. Still, if you see your opted-in count drop below 12 in Play Console, say so in the circle issue.</p>
+<h3>Can I leave the waitlist?</h3>
+<p>Yes — close your sign-up issue and the bot won't pick you.</p>
+<h3>Do I have to run or check anything?</h3>
+<p>No. A bot welcomes you, forms the circle, starts the 14 days, reminds people who are behind, answers wrongly formatted commands and posts the final summary. You only follow notifications from GitHub.</p>
+
+<div class="cta"><a class="btn" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" data-goatcounter-click="join-circle-circlepage-bottom">Join the waitlist</a></div>
+
+<div class="more">Guides: <a href="guides/production-access-rejected.html">Production access rejected?</a> · <a href="guides/production-access-questions.html">The application questions</a> · <a href="guides/14-day-clock-reset.html">Will my 14 days reset?</a> · <a href="./">Free closed testing tracker</a></div>
+<footer>Not affiliated with Google.</footer>
+</main>
+<script>
+fetch("circles/status.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((s) => {
+  if (!s) return;
+  const w = s.waiting || 0, size = s.size || 15;
+  document.getElementById("waiting").textContent = w;
+  const running = (s.circles || []).filter((c) => c.status !== "done").length;
+  document.getElementById("countText").textContent =
+    `of ${size} developers waiting for the next circle` + (running ? ` · ${running} circle(s) running now` : "");
+  document.getElementById("countBar").style.width = `${Math.min(100, (w / size) * 100)}%`;
+}).catch(() => {});
+</script>
+</body>
+</html>
