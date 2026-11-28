@@ -47,7 +47,7 @@ def next_id(circles: list[dict]) -> str:
 
 
 def msg_welcome(pos: int, cfg: dict) -> str:
-    return (f"👋 Thanks for joining! You're **#{pos}** on the waitlist. A circle starts automatically "
+    return (f"👋 Thanks for joining! You're number **{pos}** in line. A circle starts automatically "
             f"as soon as {cfg['size']} developers are waiting (or {cfg['min_size']} who have waited "
             f"{cfg['wait_days']}+ days).\n\n"
             f"**What happens next** — you'll get a notification here, then:\n"

@@ -40,7 +40,7 @@ class WaitlistTests(unittest.TestCase):
                          date(2026, 12, 2))
         self.assertEqual(types(acts), ["comment", "label"])
         self.assertEqual(acts[0]["issue"], 1)
-        self.assertIn("#1", acts[0]["body"])
+        self.assertIn("number **1**", acts[0]["body"])
 
     def test_forms_circle_at_size_and_skips_welcome_for_them(self):
         people = [wl(i, u) for i, u in enumerate(["ann", "bob", "cat", "dan", "eve"], 1)]
