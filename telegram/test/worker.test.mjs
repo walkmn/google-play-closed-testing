@@ -1,4 +1,4 @@
-// Run: node --test telegram/test/worker.test.mjs/worker.test.mjs
+// Run: node --test telegram/test/worker.test.mjs
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import worker, { circleLine, parseCommand, plain } from "../src/worker.js";
