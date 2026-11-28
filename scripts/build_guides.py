@@ -28,6 +28,7 @@ code{background:var(--surface);border:1px solid var(--line);padding:1px 6px;bord
 .box b{display:block;margin-bottom:4px;font-size:1.05rem}
 .btn{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:10px 18px;font-weight:600;text-decoration:none;margin-top:12px;transition:filter .15s}
 .btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .qa{display:grid;gap:10px}
 .qa details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 18px}
 .qa details[open]{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
@@ -163,7 +164,7 @@ for g in GUIDES:
 <p class="meta">Updated {DATE}</p>
 {g['body'].strip()}
 <div class="box"><b>Need real testers?</b>Join a free mutual testing circle: about 15 indie developers test each other's apps for 14 days and send feedback. Fully automatic, no payments, no fake installs. <a href="../circle.html">How it works</a><br>
-<a class="btn" href="{WAITLIST}" rel="noopener" data-goatcounter-click="join-circle-{g['slug']}">Join the waitlist</a></div>
+<a class="btn" href="https://t.me/ClosedTestingCircleBot" rel="noopener" data-goatcounter-click="join-tg-{g['slug']}">Join via Telegram</a> <a class="btn ghost" href="{WAITLIST}" rel="noopener" data-goatcounter-click="join-circle-{g['slug']}">via GitHub</a></div>
 </article>
 <div class="more">More: {" · ".join(f'<a href="{o["slug"]}.html">{escape(o["h1"])}</a>' for o in GUIDES if o is not g)} · <a href="../">Free closed testing tracker</a></div>
 <footer>Not affiliated with Google. Requirements change — confirm in Play Console.</footer>
