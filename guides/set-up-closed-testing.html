@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Set Up Closed Testing in Google Play Console (Step by Step)</title>
+<meta name="description" content="Create a closed testing track, add testers with an email list or Google Group, share the opt-in link and avoid the setup mistakes that make testers unable to join.">
+<link rel="canonical" href="https://walkmn.github.io/google-play-closed-testing/guides/set-up-closed-testing.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to Set Up Closed Testing in Google Play Console (Step by Step)">
+<meta property="og:description" content="Create a closed testing track, add testers with an email list or Google Group, share the opt-in link and avoid the setup mistakes that make testers unable to join.">
+<meta property="og:url" content="https://walkmn.github.io/google-play-closed-testing/guides/set-up-closed-testing.html">
+<meta property="og:image" content="https://walkmn.github.io/google-play-closed-testing/icon-192.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0b7a53">
+<link rel="stylesheet" href="guide.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to set up closed testing in Google Play Console, step by step", "description": "Create a closed testing track, add testers with an email list or Google Group, share the opt-in link and avoid the setup mistakes that make testers unable to join.", "datePublished": "2026-11-28", "dateModified": "2026-11-28", "mainEntityOfPage": "https://walkmn.github.io/google-play-closed-testing/guides/set-up-closed-testing.html", "image": "https://walkmn.github.io/google-play-closed-testing/icon-192.png"}</script>
+<script data-goatcounter="https://ognarik.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<main class="wrap">
+<a class="brand" href="../"><img src="../favicon.svg" alt="" width="28" height="28"> Closed Testing Tracker</a>
+<article>
+<h1>How to set up closed testing in Google Play Console, step by step</h1>
+<p class="meta">Updated 2026-11-28</p>
+<p>This is the setup for the closed test that new personal accounts must run before production. It takes about 15 minutes plus Google's review of the first closed release.</p>
+<h2>1. Create the release</h2>
+<ol>
+<li>Play Console → your app → <b>Test and release → Testing → Closed testing</b>.</li>
+<li>Use the default track or create one, then <b>Create release</b> and upload a signed Android App Bundle (.aab).</li>
+<li>Finish the required app setup tasks on the dashboard first — store listing, content rating, Data safety, privacy policy, target audience. The release can't be rolled out while they are missing.</li>
+</ol>
+<h2>2. Add testers</h2>
+<p>On the track, open the <b>Testers</b> tab. You have two options:</p>
+<ul>
+<li><b>Email list</b> — type the Google account emails of your testers. A list can hold up to 2,000 addresses and can be reused across your apps.</li>
+<li><b>Google Group</b> — enter a group address like <code>yourgroup@googlegroups.com</code>. Anyone who joins the group can opt in. This is easier when testers come and go, and they don't have to send you their email.</li>
+</ul>
+<p>Optionally add a feedback email or URL — testers see it on the opt-in page.</p>
+<h2>3. Roll out and share the opt-in link</h2>
+<ol>
+<li>Save, then send the release for review and roll it out to the closed track.</li>
+<li>Once the release is published, the Testers tab shows a shareable <b>opt-in link</b> (it looks like <code>play.google.com/apps/testing/your.package.name</code>).</li>
+<li>Each tester opens the link with the same Google account they use in the Play Store on their phone, taps <b>Become a tester</b>, then installs the app from Google Play.</li>
+</ol>
+<h2>4. Watch the 14 days</h2>
+<p>The Play Console dashboard shows how many testers are opted in and how many days have passed. Keep at least 12 opted in the whole time and don't halt the track — see <a href="14-day-clock-reset.html">what can reset the 14 days</a>. The <a href="../">free tracker</a> keeps the countdown and your feedback log in one place.</p>
+<h2>Common setup mistakes</h2>
+<ul>
+<li>Sharing the link before the release is published — testers see “app not available”.</li>
+<li>Testers joining the Google Group with one account and using another in the Play Store.</li>
+<li>Using internal testing instead of closed testing — <a href="internal-closed-open-testing.html">internal testing doesn't count</a>.</li>
+</ul>
+<p>More fixes: <a href="testers-cannot-find-app.html">testers can't find or install the app</a>.</p>
+<div class="box"><b>Need real testers?</b>Join a free mutual testing circle: about 15 indie developers test each other's apps for 14 days and send feedback. Fully automatic, no payments, no fake installs. <a href="../circle.html">How it works</a><br>
+<a class="btn" href="https://t.me/ClosedTestingCircleBot" rel="noopener" data-goatcounter-click="join-tg-set-up-closed-testing">Join via Telegram</a> <a class="btn ghost" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" rel="noopener" data-goatcounter-click="join-circle-set-up-closed-testing">via GitHub</a></div>
+</article>
+<div class="more"><b>More guides</b><ul><li><a href="production-access-rejected.html">Production access rejected after closed testing — why, and what to do next</a></li><li><a href="production-access-questions.html">The production access application: what Google asks and how to answer</a></li><li><a href="14-day-clock-reset.html">Does the 14-day closed testing period reset?</a></li><li><a href="how-to-get-12-testers.html">How to get 12 testers for Google Play closed testing — for free</a></li><li><a href="internal-closed-open-testing.html">Internal vs closed vs open testing on Google Play — which one counts</a></li><li><a href="target-api-level-36.html">Target API level 36 (Android 16) on Google Play — what you need to do</a></li><li><a href="testers-cannot-find-app.html">Testers can&#x27;t find or install your closed-testing app — how to fix it</a></li><li><a href="../">Free closed testing tracker</a> · <a href="../circle.html">Free testing circle</a></li></ul></div>
+<footer>Not affiliated with Google. Requirements change — confirm in Play Console.</footer>
+</main>
+</body>
+</html>

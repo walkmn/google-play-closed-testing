@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Play Target API Level 36 Requirement (Android 16): What to Do</title>
+<meta name="description" content="Since 31 August 2026 new Google Play apps and updates must target Android 16 (API level 36). How to check your target SDK, what to change, and common migration issues.">
+<link rel="canonical" href="https://walkmn.github.io/google-play-closed-testing/guides/target-api-level-36.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Google Play Target API Level 36 Requirement (Android 16): What to Do">
+<meta property="og:description" content="Since 31 August 2026 new Google Play apps and updates must target Android 16 (API level 36). How to check your target SDK, what to change, and common migration issues.">
+<meta property="og:url" content="https://walkmn.github.io/google-play-closed-testing/guides/target-api-level-36.html">
+<meta property="og:image" content="https://walkmn.github.io/google-play-closed-testing/icon-192.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0b7a53">
+<link rel="stylesheet" href="guide.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Target API level 36 (Android 16) on Google Play \u2014 what you need to do", "description": "Since 31 August 2026 new Google Play apps and updates must target Android 16 (API level 36). How to check your target SDK, what to change, and common migration issues.", "datePublished": "2026-11-28", "dateModified": "2026-11-28", "mainEntityOfPage": "https://walkmn.github.io/google-play-closed-testing/guides/target-api-level-36.html", "image": "https://walkmn.github.io/google-play-closed-testing/icon-192.png"}</script>
+<script data-goatcounter="https://ognarik.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<main class="wrap">
+<a class="brand" href="../"><img src="../favicon.svg" alt="" width="28" height="28"> Closed Testing Tracker</a>
+<article>
+<h1>Target API level 36 (Android 16) on Google Play — what you need to do</h1>
+<p class="meta">Updated 2026-11-28</p>
+<p>Google Play requires new apps and app updates to target a recent Android version. From <b>31 August 2026</b>, apps for phones and tablets must target <b>Android 16 (API level 36)</b> or higher to be published or updated. Wear OS, Android TV, Android Automotive and XR apps have their own, lower thresholds — check Google's table for your form factor.</p>
+<h2>Check what you target now</h2>
+<ul>
+<li><b>Gradle:</b> <code>targetSdk</code> (or <code>targetSdkVersion</code>) in your app module's <code>build.gradle</code>.</li>
+<li><b>Unity:</b> Player Settings → Android → Other Settings → <b>Target API Level</b>. “Automatic (highest installed)” only works if the matching Android SDK platform is installed.</li>
+<li><b>Flutter / React Native / Expo:</b> the generated Android project or the framework's config; upgrading the framework usually bumps it.</li>
+<li><b>Play Console</b> warns on the dashboard and blocks the upload when a release targets too low.</li>
+</ul>
+<h2>Update safely</h2>
+<ol>
+<li>Install the Android 16 SDK platform and set <code>compileSdk</code> and <code>targetSdk</code> to 36.</li>
+<li>Read the Android 16 <i>behavior changes for apps targeting 16</i> and check what your app uses.</li>
+<li>Update libraries and SDKs (ads, analytics, billing) to versions that support API 36.</li>
+<li>Test on an Android 16 device or emulator, then ship through internal or closed testing first.</li>
+</ol>
+<h2>Running a closed test right now?</h2>
+<p>Upload builds that already target API 36 to your closed track. A new build in the same track doesn't reset your 14 days, and an update during the test is good evidence for your application. Add it to your <a href="../">tracker</a> checklist.</p>
+<p>Deadlines change every year and Play Console sometimes offers extension requests — confirm in the <a href="https://support.google.com/googleplay/android-developer/answer/11926878" rel="noopener">official target API requirements</a>.</p>
+<div class="box"><b>Need real testers?</b>Join a free mutual testing circle: about 15 indie developers test each other's apps for 14 days and send feedback. Fully automatic, no payments, no fake installs. <a href="../circle.html">How it works</a><br>
+<a class="btn" href="https://t.me/ClosedTestingCircleBot" rel="noopener" data-goatcounter-click="join-tg-target-api-level-36">Join via Telegram</a> <a class="btn ghost" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" rel="noopener" data-goatcounter-click="join-circle-target-api-level-36">via GitHub</a></div>
+</article>
+<div class="more"><b>More guides</b><ul><li><a href="production-access-rejected.html">Production access rejected after closed testing — why, and what to do next</a></li><li><a href="production-access-questions.html">The production access application: what Google asks and how to answer</a></li><li><a href="14-day-clock-reset.html">Does the 14-day closed testing period reset?</a></li><li><a href="how-to-get-12-testers.html">How to get 12 testers for Google Play closed testing — for free</a></li><li><a href="set-up-closed-testing.html">How to set up closed testing in Google Play Console, step by step</a></li><li><a href="internal-closed-open-testing.html">Internal vs closed vs open testing on Google Play — which one counts</a></li><li><a href="testers-cannot-find-app.html">Testers can&#x27;t find or install your closed-testing app — how to fix it</a></li><li><a href="../">Free closed testing tracker</a> · <a href="../circle.html">Free testing circle</a></li></ul></div>
+<footer>Not affiliated with Google. Requirements change — confirm in Play Console.</footer>
+</main>
+</body>
+</html>

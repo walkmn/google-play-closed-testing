@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closed Testing: Testers Can&#x27;t Find or Install the App on Google Play — Fixes</title>
+<meta name="description" content="“App not available”, “item not found” or no install button for closed testers on Google Play: the usual causes (unpublished release, wrong Google account, group not joined) and fixes.">
+<link rel="canonical" href="https://walkmn.github.io/google-play-closed-testing/guides/testers-cannot-find-app.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Closed Testing: Testers Can&#x27;t Find or Install the App on Google Play — Fixes">
+<meta property="og:description" content="“App not available”, “item not found” or no install button for closed testers on Google Play: the usual causes (unpublished release, wrong Google account, group not joined) and fixes.">
+<meta property="og:url" content="https://walkmn.github.io/google-play-closed-testing/guides/testers-cannot-find-app.html">
+<meta property="og:image" content="https://walkmn.github.io/google-play-closed-testing/icon-192.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0b7a53">
+<link rel="stylesheet" href="guide.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Testers can't find or install your closed-testing app \u2014 how to fix it", "description": "\u201cApp not available\u201d, \u201citem not found\u201d or no install button for closed testers on Google Play: the usual causes (unpublished release, wrong Google account, group not joined) and fixes.", "datePublished": "2026-11-28", "dateModified": "2026-11-28", "mainEntityOfPage": "https://walkmn.github.io/google-play-closed-testing/guides/testers-cannot-find-app.html", "image": "https://walkmn.github.io/google-play-closed-testing/icon-192.png"}</script>
+<script data-goatcounter="https://ognarik.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<main class="wrap">
+<a class="brand" href="../"><img src="../favicon.svg" alt="" width="28" height="28"> Closed Testing Tracker</a>
+<article>
+<h1>Testers can&#x27;t find or install your closed-testing app — how to fix it</h1>
+<p class="meta">Updated 2026-11-28</p>
+<p>A tester opens your link and sees “not available”, “item not found”, or a Play page without an install button. Almost always it is one of these causes.</p>
+<h2>1. The release isn't published yet</h2>
+<p>The opt-in link only works once the closed release has passed review and is rolled out. Check the release status on the track. Right after publishing, it can take a while before the app shows up for testers.</p>
+<h2>2. Wrong Google account</h2>
+<p>The tester must opt in with the same Google account that is active in the Play Store app on their phone. Ask them to open the Play Store, tap their profile picture and check which account is selected — then open the opt-in link in a browser signed in to that same account.</p>
+<h2>3. Not a member of the list or group</h2>
+<ul>
+<li><b>Email list:</b> their exact Google account email must be on the list attached to <i>this</i> track, and the list must be saved.</li>
+<li><b>Google Group:</b> they must join the group <i>before</i> opting in, with the same account.</li>
+</ul>
+<h2>4. They opened the store page, not the opt-in link</h2>
+<p>Testers first need the opt-in page (<code>play.google.com/apps/testing/your.package.name</code>) and the <b>Become a tester</b> button. Only after that does the store page offer the install.</p>
+<h2>5. Device or country restrictions</h2>
+<p>If the app excludes their country, Android version or device in Play Console (countries, minimum SDK, device catalog), Play shows it as incompatible. Check the release's countries and the device catalog.</p>
+<h2>6. Caching</h2>
+<p>Clearing the Play Store cache or simply waiting a little often helps after a fresh opt-in.</p>
+<p>Fixed it? Make sure all your testers are really in — at least 12 must stay opted in for 14 days. Need more people? <a href="../circle.html">Join a free mutual testing circle</a>.</p>
+<div class="box"><b>Need real testers?</b>Join a free mutual testing circle: about 15 indie developers test each other's apps for 14 days and send feedback. Fully automatic, no payments, no fake installs. <a href="../circle.html">How it works</a><br>
+<a class="btn" href="https://t.me/ClosedTestingCircleBot" rel="noopener" data-goatcounter-click="join-tg-testers-cannot-find-app">Join via Telegram</a> <a class="btn ghost" href="https://github.com/walkmn/google-play-closed-testing/issues/new?template=join-circle.yml" rel="noopener" data-goatcounter-click="join-circle-testers-cannot-find-app">via GitHub</a></div>
+</article>
+<div class="more"><b>More guides</b><ul><li><a href="production-access-rejected.html">Production access rejected after closed testing — why, and what to do next</a></li><li><a href="production-access-questions.html">The production access application: what Google asks and how to answer</a></li><li><a href="14-day-clock-reset.html">Does the 14-day closed testing period reset?</a></li><li><a href="how-to-get-12-testers.html">How to get 12 testers for Google Play closed testing — for free</a></li><li><a href="set-up-closed-testing.html">How to set up closed testing in Google Play Console, step by step</a></li><li><a href="internal-closed-open-testing.html">Internal vs closed vs open testing on Google Play — which one counts</a></li><li><a href="target-api-level-36.html">Target API level 36 (Android 16) on Google Play — what you need to do</a></li><li><a href="../">Free closed testing tracker</a> · <a href="../circle.html">Free testing circle</a></li></ul></div>
+<footer>Not affiliated with Google. Requirements change — confirm in Play Console.</footer>
+</main>
+</body>
+</html>
