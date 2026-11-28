@@ -163,6 +163,7 @@ a { color: var(--accent); }
   <label for="fbFix">What you changed (leave empty if not yet)</label>
   <input type="text" id="fbFix" placeholder="e.g. Fixed in build 1.0.3 (versionCode 5)">
   <button class="btn" id="fbAdd">Add to log</button>
+  <button class="btn ghost" type="button" onclick="document.getElementById('importFile').click()">Import circle feedback</button>
   <div id="fbTable"></div>
 </section>
 
@@ -508,8 +509,20 @@ function download(name, content, type) {
 $("#exportBtn").addEventListener("click", () => download("play-launch-helper.json", JSON.stringify(state, null, 2), "application/json"));
 $("#importBtn").addEventListener("click", () => $("#importFile").click());
 $("#importFile").addEventListener("change", async (e) => {
-  try { const s = JSON.parse(await e.target.files[0].text()); state = { fields: {}, checks: {}, log: [], ...s }; save(); location.reload(); }
-  catch (err) { alert("This file is not a Play Launch Helper export."); }
+  try {
+    const s = JSON.parse(await e.target.files[0].text());
+    if (s.kind === "circle-feedback") {
+      // Merge a testing-circle feedback file into the log; keep everything else.
+      const seen = new Set(state.log.map((x) => `${x.date}|${x.who}|${x.what}`));
+      const fresh = (s.log || []).filter((x) => x.what && !seen.has(`${x.date}|${x.who}|${x.what}`));
+      state.log.push(...fresh); state.log.sort((a, b) => a.date.localeCompare(b.date));
+      save(); render(); showTab("tracker"); e.target.value = "";
+      alert(`Added ${fresh.length} report(s) from circle ${s.circle}.`);
+      return;
+    }
+    state = { fields: {}, checks: {}, log: [], ...s }; save(); location.reload();
+  }
+  catch (err) { alert("This file is not a Play Launch Helper export or circle feedback file."); }
 });
 $("#resetBtn").addEventListener("click", () => { if (confirm("Delete everything saved in this browser?")) { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); } });
 

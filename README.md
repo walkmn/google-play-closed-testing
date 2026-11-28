@@ -18,3 +18,17 @@ Requirements that change (target API, dates) live in `FACTS` at the top of the s
 Design and roadmap (Ukrainian): `docs/design.md`.
 
 Guides are generated: edit `GUIDES` in `scripts/build_guides.py`, then run `python3 scripts/build_guides.py .` (also rewrites `sitemap.xml`).
+
+## Testing circles (stage 2)
+
+Organizer tool, stdlib Python + `gh` CLI. Design: `docs/stage-2-circles.md`.
+
+```bash
+python3 circle/circle.py waitlist                                   # who signed up
+python3 circle/circle.py new c001 --size 15 --group-url <google-group-link>
+python3 circle/circle.py sync c001 [--start YYYY-MM-DD]             # page + feedback files
+python3 circle/circle.py status c001 [--remind]                     # who is behind
+python3 -m unittest discover -s circle                              # tests
+```
+
+`sync` writes `circles/<id>.html` (noindex) and `circles/<id>-feedback/<package>.json`; commit and push to publish. Members import their file on the Test tracker tab ("Import circle feedback").
