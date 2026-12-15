@@ -28,5 +28,25 @@
     }
   ],
   "reminded": [],
-  "hinted": []
+  "hinted": [],
+  "apps": {},
+  "progress": {
+    "tg_666be2161a": {
+      "short": [],
+      "installed": null
+    },
+    "tg_0dfefdac25": {
+      "short": [],
+      "installed": null
+    },
+    "tg_3bd066794d": {
+      "short": [],
+      "installed": null
+    },
+    "tg_3d9c3b56d7": {
+      "short": [],
+      "installed": null
+    }
+  },
+  "start_apps": 13
 }
