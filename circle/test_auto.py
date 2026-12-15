@@ -106,6 +106,26 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual([m["github"] for m in c["members"]], ["ann", "bob"])
         self.assertEqual(c["status"], "forming")
 
+    def test_drop_message_says_whether_someone_waits(self):
+        c = circle_state()
+        acts = auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 6))
+        self.assertIn("your place was freed", next(a for a in acts if a["type"] == "drop_member")["body"])
+        c = circle_state()
+        c["members"] = c["members"][:3]  # one free seat; eve waits for the next one
+        acts = auto.plan({**CFG, "size": 3}, [c], [wl(9, "eve")], {50: APPS[:2]}, date(2026, 12, 6))
+        self.assertIn("went to someone who is waiting", next(a for a in acts if a["type"] == "drop_member")["body"])
+
+    def test_closes_a_circle_that_ends_up_empty(self):
+        c = circle_state()
+        acts = auto.plan(CFG, [c], [], {50: []}, date(2026, 12, 6))
+        self.assertEqual(c["members"], [])
+        self.assertEqual(c["status"], "done")
+        self.assertEqual(types(acts)[-2:], ["comment", "close"])
+        self.assertEqual(acts[-1]["issue"], 50)
+        # The next sign-up waits for open_at again instead of joining the dead circle alone.
+        acts = auto.plan(CFG, [c], [wl(9, "eve")], {}, date(2026, 12, 7))
+        self.assertEqual(types(acts), ["comment", "label"])
+
     def test_feedback_reminder_on_day_5_only_once(self):
         c = circle_state("running", "2026-12-01")
         acts = auto.plan(CFG, [c], [], {50: APPS}, date(2026, 12, 5))

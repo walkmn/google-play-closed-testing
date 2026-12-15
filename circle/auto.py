@@ -190,11 +190,19 @@ def plan(cfg: dict, circles: list[dict], waitlist: list[dict], comments: dict[in
                 c["members"] = [m for m in c["members"] if m not in gone]
                 members = [m["github"] for m in c["members"]]
                 missing = [m for m in missing if m in members]
+                why = "your place went to someone who is waiting" if waiting else "your place was freed"
                 for m in gone:
                     acts.append({"type": "drop_member", "id": c["id"], "issue": m["issue"], "user": m["github"],
                                  "body": f"{C.mention(m['github'])} no app was posted in circle {c['id']} within "
-                                         f"{cfg['app_days']} days, so your place went to someone who is waiting. "
+                                         f"{cfg['app_days']} days, so {why}. "
                                          f"Sign up again when your app is ready: {C.SITE}circle.html"})
+                if not c["members"]:  # nobody left: close it, so the next sign-ups wait for open_at again
+                    c["status"] = "done"
+                    acts.append({"type": "comment", "issue": issue,
+                                 "body": f"Circle {c['id']} closed: no apps were posted within {cfg['app_days']} days. "
+                                         f"New sign-ups will open a new circle: {C.SITE}circle.html"})
+                    acts.append({"type": "close", "issue": issue})
+                    continue
             if len(parsed["apps"]) >= cfg["start_apps"]:
                 c["status"], c["start_date"] = "running", today.isoformat()
                 note = "" if not missing else (

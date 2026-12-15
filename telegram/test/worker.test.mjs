@@ -49,6 +49,8 @@ test("parsing helpers", () => {
   assert.ok(circleLine("fixed", "com.a.b crash").error);
   assert.equal(plain("# Title\n**bold** `code`\n<!-- tg:tg_1 -->"), "Title\nbold code");
   assert.equal(plain("Changed your mind? Just close this issue."), "Changed your mind? Send /leave.");
+  assert.equal(plain("Welcome!\n\ntg_666be2161a @ann tg_0dfefdac25"), "Welcome!");
+  assert.equal(plain("Waiting for: tg_666be2161a"), "Waiting for: tg_666be2161a");
   assert.match(plain("3. **Reply in this issue** with one line:\n   `app: your.package.name Your App Name`"), /Send me: \/app your.package.name/);
 });
 

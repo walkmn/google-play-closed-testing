@@ -37,6 +37,7 @@ To join, tap «Join the waitlist» below.`;
 export function plain(md) {
   return md
     .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/^(?:(?:@[\w-]+|tg_[0-9a-f]{10})[ \t]*)+$/gm, "")  // a bare line of mentions means nothing in Telegram
     .replace(/^#{1,6}\s+/gm, "")
     .replace(/\*\*(.+?)\*\*/g, "$1")
     .replace(/`([^`]+)`/g, "$1")
