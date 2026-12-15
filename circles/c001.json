@@ -1,0 +1,32 @@
+{
+  "id": "c001",
+  "created": "2026-12-15",
+  "status": "forming",
+  "group_url": "https://groups.google.com/g/closed-testing-circle",
+  "tracking_issue": 9,
+  "start_date": null,
+  "members": [
+    {
+      "github": "tg_666be2161a",
+      "issue": 5,
+      "joined": "2026-12-15"
+    },
+    {
+      "github": "tg_0dfefdac25",
+      "issue": 6,
+      "joined": "2026-12-15"
+    },
+    {
+      "github": "tg_3bd066794d",
+      "issue": 7,
+      "joined": "2026-12-15"
+    },
+    {
+      "github": "tg_3d9c3b56d7",
+      "issue": 8,
+      "joined": "2026-12-15"
+    }
+  ],
+  "reminded": [],
+  "hinted": []
+}
