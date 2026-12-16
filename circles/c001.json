@@ -25,6 +25,11 @@
       "github": "tg_3d9c3b56d7",
       "issue": 8,
       "joined": "2026-12-15"
+    },
+    {
+      "github": "tg_9678cb9dd2",
+      "issue": 10,
+      "joined": "2026-12-16"
     }
   ],
   "reminded": [],
@@ -44,6 +49,10 @@
       "installed": null
     },
     "tg_3d9c3b56d7": {
+      "short": [],
+      "installed": null
+    },
+    "tg_9678cb9dd2": {
       "short": [],
       "installed": null
     }
