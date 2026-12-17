@@ -32,7 +32,12 @@
       "joined": "2026-12-16"
     }
   ],
-  "reminded": [],
+  "reminded": [
+    "apps:tg_666be2161a",
+    "apps:tg_0dfefdac25",
+    "apps:tg_3bd066794d",
+    "apps:tg_3d9c3b56d7"
+  ],
   "hinted": [],
   "apps": {},
   "progress": {
