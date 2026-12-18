@@ -30,13 +30,19 @@
       "github": "tg_9678cb9dd2",
       "issue": 10,
       "joined": "2026-12-16"
+    },
+    {
+      "github": "tg_33f93af67c",
+      "issue": 11,
+      "joined": "2026-12-18"
     }
   ],
   "reminded": [
     "apps:tg_666be2161a",
     "apps:tg_0dfefdac25",
     "apps:tg_3bd066794d",
-    "apps:tg_3d9c3b56d7"
+    "apps:tg_3d9c3b56d7",
+    "apps:tg_9678cb9dd2"
   ],
   "hinted": [],
   "apps": {},
@@ -58,6 +64,10 @@
       "installed": null
     },
     "tg_9678cb9dd2": {
+      "short": [],
+      "installed": null
+    },
+    "tg_33f93af67c": {
       "short": [],
       "installed": null
     }
