@@ -13,13 +13,14 @@ const RE_APP = new RegExp(`^(${PKG})\\s*(.*)$`);
 const RE_FB = new RegExp(`^(${PKG})\\s*:\\s*(.+)$`, "s");
 
 export const HELP = `Use the buttons below:
+👥 Circle — who's in, whose app we're waiting for, and a nudge for them
 📋 My status — days left and the feedback you still owe
 📲 All apps installed — confirm on check-in days
 💬 Send feedback — pick an app, then write what you found
 🛠 I fixed something — tell your testers what changed
 📦 Register my app — once, when your circle forms
 
-Typed commands work too: /join, /status, /app, /feedback, /fixed, /installed, and /leave to leave the waitlist.`;
+Typed commands work too: /join, /circle, /status, /app, /feedback, /fixed, /installed, and /leave to leave the waitlist.`;
 
 export function intro(env) {
   return `👋 Free testers for Google Play closed testing.
@@ -115,6 +116,50 @@ ${inst}${ownLine}
 Live page: ${page}`;
 }
 
+// ---------- circle board ----------
+
+const bar = (n, total) => "▓".repeat(Math.max(0, Math.min(n, total))) + "░".repeat(Math.max(0, total - n));
+
+// Members are shown by their app (the name they signed up with), never by account.
+export function memberName(m, apps = {}) {
+  const own = Object.values(apps).find((a) => a.owner === m.github);
+  return own?.name || m.label || "A member";
+}
+
+// Who the circle is waiting for: members without an app before the start, members short of feedback after.
+export function nudgeTargets(circle, self) {
+  const apps = circle.apps || {};
+  const owners = new Set(Object.values(apps).map((a) => a.owner));
+  const running = circle.status === "running";
+  return (circle.members || []).map((m) => m.github).filter((u) => u !== self && u.startsWith("tg_"))
+    .filter((u) => (running ? ((circle.progress || {})[u]?.short || []).length > 0 : !owners.has(u)));
+}
+
+export function circleBoard(tg, id, circle, site, bot = "", chat = "") {
+  const apps = circle.apps || {}, n = Object.keys(apps).length, need = circle.start_apps || 13;
+  const members = circle.members || [], running = circle.status === "running";
+  const owners = new Set(Object.values(apps).map((a) => a.owner));
+  const others = (u) => Object.values(apps).filter((a) => a.owner !== u).length;
+  const line = (m) => {
+    const me = m.github === tg ? " (you)" : "";
+    if (!running) return `${owners.has(m.github) ? "✅" : "⏳"} ${memberName(m, apps)}${me}${owners.has(m.github) ? "" : " — no app yet"}`;
+    const short = ((circle.progress || {})[m.github]?.short || []).length, total = others(m.github);
+    return `${short ? "💬" : "✅"} ${memberName(m, apps)}${me} — feedback on ${total - short} of ${total} apps`;
+  };
+  const missing = members.filter((m) => !owners.has(m.github)).length;
+  const more = Math.max(0, need - n);
+  const head = running
+    ? `👥 Circle ${id} · testing in progress`
+    : `👥 Circle ${id} · waiting to start\nApps: ${bar(n, need)} ${n} of ${need}`;
+  const waiting = running ? "" : !more ? "" :
+    `\n\nWaiting for: ${missing ? `${missing} member${missing === 1 ? "" : "s"} to post their app` : ""}` +
+    `${missing && more > missing ? ", then " : ""}${more > missing ? `${more - missing} more developer${more - missing === 1 ? "" : "s"} to join` : ""}.` +
+    (more > missing && bot ? ` Know someone? Send them t.me/${bot}` : "");
+  const targets = nudgeTargets(circle, tg).length;
+  const nudge = targets ? `\n\n👋 Tap «Nudge» to remind ${targets === 1 ? "the member" : `the ${targets} members`} ${running ? "who still owe feedback" : "without an app"} — the bot messages them for you.` : "";
+  return `${head}\n\n${members.map(line).join("\n")}${waiting}${nudge}${chat ? `\n\n💬 Circle chat: ${chat}` : ""}\n\nLive page: ${site}circles/${id}.html`;
+}
+
 // ---------- I/O helpers ----------
 
 async function tg(env, method, payload) {
@@ -168,14 +213,14 @@ export const B = {
   join: "✋ Join the waitlist", how: "❓ How it works",
   status: "📋 My status", installed: "📲 All apps installed",
   feedback: "💬 Send feedback", fixed: "🛠 I fixed something",
-  app: "📦 Register my app", help: "❓ Help",
+  app: "📦 Register my app", help: "❓ Help", circle: "👥 Circle",
 };
 const LABEL_CMD = { [B.join]: "join", [B.how]: "start", [B.status]: "status", [B.installed]: "installed",
-  [B.feedback]: "feedback", [B.fixed]: "fixed", [B.app]: "app", [B.help]: "help" };
+  [B.feedback]: "feedback", [B.fixed]: "fixed", [B.app]: "app", [B.help]: "help", [B.circle]: "circle" };
 
 export function menu(user) {
   const rows = user?.issue
-    ? [[B.status, B.installed], [B.feedback, B.fixed], [B.app, B.help]]
+    ? [[B.circle, B.status], [B.feedback, B.installed], [B.app, B.fixed], [B.help]]
     : [[B.join, B.how]];
   return { keyboard: rows.map((r) => r.map((text) => ({ text }))), resize_keyboard: true, is_persistent: true };
 }
@@ -246,6 +291,14 @@ export async function handleMessage(env, msg) {
     return out(`You're on the waitlist.${next} I'll message you here.${env.BOT_USERNAME ? `\n\nKnow developers who need testers? Send them t.me/${env.BOT_USERNAME}` : ""}`);
   }
 
+  if (c.cmd === "circle") {
+    const info = await circleOf(env, user);
+    if (!info?.id) return out("You're not in a circle yet — /status shows your place in line.");
+    const board = circleBoard(user.tg, info.id, info.circle, env.SITE, env.BOT_USERNAME, info.circle.chat || "");
+    const n = info.circle.status === "done" ? 0 : nudgeTargets(info.circle, user.tg).length;
+    return say(env, chat, board, n ? { reply_markup: { inline_keyboard: [[{ text: `👋 Nudge ${n}`, callback_data: "nd:all" }]] } } : { reply_markup: menu(user) });
+  }
+
   if (c.cmd === "installed") return checkin(env, chat, user, !/^(no|removed)\b/i.test(c.arg));
 
   if (["app", "feedback", "fixed"].includes(c.cmd)) {
@@ -291,13 +344,39 @@ async function checkin(env, chat, user, ok) {
     : `Noted. Please reinstall it today: open its Opt in link on ${page}, install it from Play, then tap «All apps installed».`);
 }
 
+// "You're the one we're waiting for": one message per member per day, whoever taps.
+export async function nudge(env, chat, user) {
+  const info = user?.issue ? await circleOf(env, user) : null;
+  if (!info?.id || info.circle.status === "done") return say(env, chat, "There's nobody to nudge right now.");
+  const circle = info.circle, apps = circle.apps || {};
+  const me = (circle.members || []).find((m) => m.github === user.tg);
+  if (!me) return say(env, chat, "Only members of the circle can nudge.");
+  const from = memberName(me, apps), running = circle.status === "running";
+  const n = Object.keys(apps).length, need = circle.start_apps || 13;
+  let sent = 0, skipped = 0;
+  for (const t of nudgeTargets(circle, user.tg)) {
+    const to = await env.USERS.get(`tg:${t}`);
+    if (!to || (await env.USERS.get(`nudge:${t}`))) { skipped++; continue; }
+    const short = ((circle.progress || {})[t]?.short || []).map((p) => apps[p]?.name || p);
+    await say(env, to, running
+      ? `👋 ${from}'s developer reminds you: ${short.join(", ")} still ${short.length === 1 ? "needs" : "need"} your feedback in circle ${info.id}. Tap «💬 Send feedback».`
+      : `👋 ${from}'s developer is waiting for your app in circle ${info.id} (${n} of ${need} apps so far). The 14 days start only when ${need} apps are in.\n\nTap «📦 Register my app» and send your package name. Not ready yet? Post it as soon as your closed track exists.`);
+    await env.USERS.put(`nudge:${t}`, "1", { expirationTtl: 86400 });
+    sent++;
+  }
+  return say(env, chat, sent
+    ? `✓ Nudged ${sent} member${sent === 1 ? "" : "s"}.${skipped ? ` ${skipped} already got a nudge today.` : ""}`
+    : "Everyone was already nudged today — try again tomorrow.");
+}
+
 export async function handleCallback(env, q) {
   await tg(env, "answerCallbackQuery", { callback_query_id: q.id });
   const chat = q.message?.chat?.id;
-  const m = /^(ci|fb|fx):(.+)$/.exec(q.data || "");
+  const m = /^(ci|fb|fx|nd):(.+)$/.exec(q.data || "");
   if (!chat || !m) return;
   await tg(env, "editMessageReplyMarkup", { chat_id: chat, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
   const user = await getUser(env, chat);
+  if (m[1] === "nd") return nudge(env, chat, user);
   if (m[1] === "ci") return checkin(env, chat, user, m[2] === "yes");
   const cmd = m[1] === "fb" ? "feedback" : "fixed";
   const info = user?.issue ? await circleOf(env, user) : null;
@@ -306,22 +385,35 @@ export async function handleCallback(env, q) {
   return say(env, chat, ASK[cmd](name));
 }
 
+// The circle chat's invite link asks for approval; the bot (an admin there) lets in members of an
+// active circle and turns away everyone else, so the link can be public.
+export async function handleJoinRequest(env, r) {
+  const user = await getUser(env, r.from.id);  // private chat id == user id
+  const info = user?.issue ? await circleOf(env, user).catch(() => null) : null;
+  const ok = !!(info?.id && info.circle.status !== "done");
+  await tg(env, ok ? "approveChatJoinRequest" : "declineChatJoinRequest", { chat_id: r.chat.id, user_id: r.from.id });
+  await say(env, r.user_chat_id || r.from.id, ok
+    ? `✓ You're in the chat of circle ${info.id}. Say hi, and tell the others which app is yours.`
+    : `This chat is for members of a testing circle. Join one here: tap «${B.join}».`);
+}
+
 export const COMMANDS = [
   { command: "join", description: "Join the waitlist: /join Your app name" },
+  { command: "circle", description: "Who's in your circle and whose app we're waiting for" },
   { command: "status", description: "Your place, or your circle's days left" },
   { command: "app", description: "Register your app: /app package.name App Name" },
   { command: "feedback", description: "Feedback: /feedback package.name: text" },
   { command: "fixed", description: "Your fix: /fixed package.name: what changed" },
   { command: "installed", description: "All circle apps are still on my phone" },
   { command: "leave", description: "Leave the waitlist" }];
-const SETUP_VERSION = "2";
+const SETUP_VERSION = "3";
 
 // Bring the webhook (button taps need callback_query) and the command menu up to date once per
 // SETUP_VERSION, with the bot's own token, so a redeploy is enough — no manual Telegram API calls.
 export async function ensureSetup(env, origin) {
   if ((await env.USERS.get("setup:version")) === SETUP_VERSION) return;
   await tg(env, "setWebhook", { url: `${origin}/telegram`, secret_token: env.WEBHOOK_SECRET,
-    allowed_updates: ["message", "callback_query"] });
+    allowed_updates: ["message", "callback_query", "chat_join_request"] });
   await tg(env, "setMyCommands", { commands: COMMANDS });
   await env.USERS.put("setup:version", SETUP_VERSION);
 }
@@ -345,6 +437,10 @@ export default {
       if (update.callback_query) {
         try { await handleCallback(env, update.callback_query); }
         catch (e) { console.error(e); const c = update.callback_query.message?.chat?.id; if (c) await say(env, c, "Something went wrong on my side — please send /installed instead."); }
+        return new Response("ok");
+      }
+      if (update.chat_join_request) {
+        try { await handleJoinRequest(env, update.chat_join_request); } catch (e) { console.error(e); }
         return new Response("ok");
       }
       const msg = update.message;

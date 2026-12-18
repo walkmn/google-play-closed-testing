@@ -1,7 +1,7 @@
 // Run: node --test telegram/test/worker.test.mjs
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import worker, { B, circleLine, circleStatus, parseCommand, plain } from "../src/worker.js";
+import worker, { B, circleBoard, circleLine, circleStatus, nudgeTargets, parseCommand, plain } from "../src/worker.js";
 
 let calls, issues, files, kv, env;
 
@@ -168,7 +168,7 @@ test("webhook and command menu are upgraded once", async () => {
   await tgPost("/help"); await tgPost("/help");
   const hooks = calls.filter((c) => c.url.endsWith("setWebhook"));
   assert.equal(hooks.length, 1);
-  assert.deepEqual(hooks[0].body.allowed_updates, ["message", "callback_query"]);
+  assert.deepEqual(hooks[0].body.allowed_updates, ["message", "callback_query", "chat_join_request"]);
   assert.equal(hooks[0].body.url, "https://w/telegram");
   assert.ok(calls.find((c) => c.url.endsWith("setMyCommands")).body.commands.some((c) => c.command === "installed"));
 });
@@ -212,4 +212,57 @@ test("guided feedback: pick an app with a button, then one message", async () =>
   assert.match(sent().text, /doesn't look like a package name/);
   await tgPost(B.installed);
   assert.match(comments50().at(-1), /^installed: yes/);
+});
+
+const formingCircle = (me) => ({ id: "c001", status: "forming", tracking_issue: 50, start_apps: 13,
+  members: [{ github: me, label: "Habit Hero" }, { github: "tg_aaaaaaaaaa", label: "Agro Map" },
+    { github: "tg_bbbbbbbbbb", label: "Pet Finder" }, { github: "gh_user", label: "Math" }],
+  apps: { "com.agro.map": { owner: "tg_aaaaaaaaaa", name: "Agro Map Pro" } } });
+
+test("circleBoard: members by app, progress bar, what the circle waits for", () => {
+  const t = circleBoard("tg_me", "c001", formingCircle("tg_me"), "https://site/", "Bot", "https://t.me/+chat");
+  assert.match(t, /Apps: ▓░{12} 1 of 13/);
+  assert.match(t, /✅ Agro Map Pro\n/);
+  assert.match(t, /⏳ Habit Hero \(you\) — no app yet/);
+  assert.match(t, /Waiting for: 3 members to post their app, then 9 more developers to join\. Know someone\? Send them t\.me\/Bot/);
+  assert.match(t, /remind the member without an app/);  // Telegram members only, not me
+  assert.match(t, /Circle chat: https:\/\/t\.me\/\+chat/);
+  assert.doesNotMatch(t, /tg_/);
+  const r = circleBoard("tg_1", "c001", runningCircle("tg_1"), "https://site/");
+  assert.match(r, /💬 Mine \(you\) — feedback on 1 of 2 apps/);
+});
+
+test("nudge: board button messages the members we wait for, once a day", async () => {
+  await tgPost("/join Habit Hero");
+  const me = JSON.parse(kv.m.get("chat:7"));
+  issues[me.issue].labels = [{ name: "cohort-c001" }];
+  files["circles/c001.json"] = formingCircle(me.tg);
+  kv.m.set("tg:tg_aaaaaaaaaa", "101"); kv.m.set("tg:tg_bbbbbbbbbb", "102");
+  assert.deepEqual(nudgeTargets(files["circles/c001.json"], me.tg), ["tg_bbbbbbbbbb"]);
+  await tgPost(B.circle);
+  assert.equal(sent().reply_markup.inline_keyboard[0][0].callback_data, "nd:all");
+  const tap = () => worker.fetch(new Request("https://w/telegram", { method: "POST", headers: { "X-Telegram-Bot-Api-Secret-Token": "W" },
+    body: JSON.stringify({ callback_query: { id: "q", data: "nd:all", message: { message_id: 1, chat: { id: 7 } } } }) }), env);
+  await tap();
+  const toB = calls.filter((c) => c.url.includes("sendMessage") && c.body.chat_id === "102");
+  assert.equal(toB.length, 1);
+  assert.match(toB[0].body.text, /Habit Hero's developer is waiting for your app in circle c001 \(1 of 13/);
+  assert.match(sent().text, /Nudged 1 member\./);
+  await tap();
+  assert.equal(calls.filter((c) => c.url.includes("sendMessage") && c.body.chat_id === "102").length, 1);
+  assert.match(sent().text, /already nudged today/);
+});
+
+test("circle chat: members are let in, strangers are turned away", async () => {
+  await tgPost("/join Habit Hero");
+  const me = JSON.parse(kv.m.get("chat:7"));
+  issues[me.issue].labels = [{ name: "cohort-c001" }];
+  files["circles/c001.json"] = formingCircle(me.tg);
+  const ask = (id) => worker.fetch(new Request("https://w/telegram", { method: "POST", headers: { "X-Telegram-Bot-Api-Secret-Token": "W" },
+    body: JSON.stringify({ chat_join_request: { chat: { id: -100 }, from: { id }, user_chat_id: id } }) }), env);
+  await ask(7);
+  assert.ok(calls.some((c) => c.url.endsWith("approveChatJoinRequest") && c.body.user_id === 7));
+  await ask(8);
+  assert.ok(calls.some((c) => c.url.endsWith("declineChatJoinRequest") && c.body.user_id === 8));
+  assert.match(sent().text, /This chat is for members of a testing circle/);
 });

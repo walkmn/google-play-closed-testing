@@ -245,5 +245,53 @@ class CheckinTests(unittest.TestCase):
         self.assertIn("✗ removed · day 4", page)
 
 
+class TransparencyTests(unittest.TestCase):
+    def test_app_label_from_join_issue(self):
+        self.assertEqual(auto.C.app_label("### Your app\n\nHabit Hero — habit tracker with streaks\n\n### Fair play"), "Habit Hero")
+        self.assertEqual(auto.C.app_label("### Your app\n\nLeqaa pet finder\n\n### Fair play"), "Leqaa pet finder")
+        self.assertEqual(auto.C.app_label("no form"), "")
+
+    def test_new_app_is_announced_once_to_everyone(self):
+        c = circle_state()
+        c["apps"] = {}
+        acts = auto.plan(CFG, [c], [], {50: APPS[:1]}, date(2026, 12, 2))
+        news = [a for a in acts if "is in" in a.get("body", "")]
+        self.assertEqual(len(news), 1)
+        self.assertIn("**Ann** is in", news[0]["body"])
+        self.assertIn("1 of 4", news[0]["body"])
+        self.assertIn("3 members to post their app", news[0]["body"])
+        self.assertNotIn("ann", news[0]["body"].replace("com.ann.a", ""))  # names no member, so all get it
+        self.assertFalse(any("is in" in a.get("body", "") for a in auto.plan(CFG, [c], [], {50: APPS[:1]}, date(2026, 12, 2))))
+
+    def test_no_news_burst_on_the_first_run(self):
+        c = circle_state()  # no "apps" key yet
+        self.assertFalse(any("is in" in a.get("body", "") for a in auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 2))))
+
+    def test_labels_backfilled_and_used_when_someone_joins(self):
+        c = circle_state()
+        c["members"] = c["members"][:2]
+        people = [wl(1, "ann", labels=("circle-waitlist", "cohort-c001")), wl(9, "eve")]
+        people[0]["label"], people[1]["label"] = "Agro Map", "Habit Hero"
+        acts = auto.plan(CFG, [c], people, {50: []}, date(2026, 12, 2))
+        self.assertEqual(c["members"][0]["label"], "Agro Map")
+        self.assertEqual(c["members"][-1]["label"], "Habit Hero")
+        self.assertIn("New in the circle: **Habit Hero**", next(a["body"] for a in acts if "New in the circle" in a.get("body", "")))
+
+    def test_chat_link_announced_once(self):
+        c = circle_state()
+        c["chat"] = "https://t.me/+abc"
+        acts = auto.plan(CFG, [c], [], {50: APPS[:1]}, date(2026, 12, 2))
+        self.assertEqual(sum("t.me/+abc" in a.get("body", "") for a in acts), 1)
+        self.assertFalse(any("t.me/+abc" in a.get("body", "") for a in auto.plan(CFG, [c], [], {50: APPS[:1]}, date(2026, 12, 2))))
+
+    def test_page_lists_members_by_app_before_the_start(self):
+        c = circle_state()
+        c["members"][1]["label"] = "Bob's Map"
+        parsed = auto.C.parse_comments(APPS[:1], {"ann", "bob", "cat", "dan"})
+        page = auto.C.render_page(c, parsed, date(2026, 12, 2))
+        self.assertIn("✅</td><td>Ann", page)
+        self.assertIn("⏳</td><td>Bob&#x27;s Map", page)
+
+
 if __name__ == "__main__":
     unittest.main()

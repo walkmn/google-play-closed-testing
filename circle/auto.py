@@ -61,7 +61,7 @@ def msg_welcome(pos: int, cfg: dict) -> str:
             f"Full explanation: {C.SITE}circle.html · Changed your mind? Just close this issue.")
 
 
-def msg_circle(cid: str, members: list[str], cfg: dict) -> str:
+def msg_circle(cid: str, members: list[str], cfg: dict, chat: str | None = None) -> str:
     return (f"# Testing circle {cid}\n\n"
             f"Welcome! {len(members)} developers, 14 days, everyone tests everyone. "
             f"Live page: {C.SITE}circles/{cid}.html\n\n"
@@ -74,7 +74,8 @@ def msg_circle(cid: str, members: list[str], cfg: dict) -> str:
             f"then every app has {C.TESTERS}+ testers and the 14 days start automatically. Meanwhile, opt in to the "
             f"apps already listed and start testing. Post your app as soon as you can: once the circle is full, "
             f"places of members without an app go to developers who are waiting.\n\n"
-            f"## Bring more developers\n"
+            + (f"**Circle chat:** {chat} — questions, help, and a nudge for whoever we're waiting for.\n\n" if chat else "")
+            + f"## Bring more developers\n"
             f"The {C.DAYS} days start at {cfg['start_apps']} apps, so every developer you bring starts everyone sooner. "
             f"Know someone who needs testers? Send them {C.BOT} (or {C.SITE}circle.html).\n\n"
             f"## During the 14 days\n"
@@ -89,10 +90,8 @@ def msg_circle(cid: str, members: list[str], cfg: dict) -> str:
             + " ".join(C.mention(m) for m in members))
 
 
-def msg_joined(c: dict, new: list[str], napps: int, cfg: dict) -> str:
-    gh = [C.mention(u) for u in new if not C.is_tg(u)]
-    tg = len(new) - len(gh)
-    who = ", ".join(gh) + (f" (+{tg} via Telegram)" if gh and tg else f"{tg} via Telegram" if tg else "")
+def msg_joined(c: dict, new: list[dict], napps: int, cfg: dict) -> str:
+    who = ", ".join(f"**{C.member_name(m)}**" if m.get("label") else C.mention(m["github"]) for m in new)
     return (f"👋 New in the circle: {who}. Now {len(c['members'])} of {cfg['size']} members, "
             f"{napps} of {cfg['start_apps']} apps posted — the 14 days start at {cfg['start_apps']}.\n\n"
             + msg_invite(len(c["members"]), napps, cfg))
@@ -105,6 +104,20 @@ def msg_invite(members: int, napps: int, cfg: dict) -> str:
             + (f"Post yours first if you haven't: `app: your.package.name App Name`. " if napps < members else "")
             + (f"Know Android developers who need testers? Send them {C.BOT} — {seats} seat{'s' if seats != 1 else ''} left."
                if seats else "The circle is full."))
+
+
+def msg_new_app(c: dict, pkg: str, parsed: dict, cfg: dict) -> str:
+    """Circle-wide news; names no member id, so every Telegram member gets it."""
+    a, n, need = parsed["apps"][pkg], len(parsed["apps"]), cfg["start_apps"]
+    owners = {x["owner"] for x in parsed["apps"].values()}
+    missing = sum(1 for m in c["members"] if m["github"] not in owners)
+    more = max(0, need - n)
+    tail = ("" if c["status"] == "running" or not more else
+            f"\n\nStill waiting for: {missing} member{'s' if missing != 1 else ''} to post their app"
+            + (f", and {max(0, more - missing)} more developer{'s' if more - missing != 1 else ''} to join" if more > missing else "")
+            + ".")
+    return (f"📦 **{a['name']}** is in — opt in and install: https://play.google.com/apps/testing/{pkg}\n\n"
+            f"Apps: {C.bar(n, need)} {n} of {need}" + tail)
 
 
 def msg_checkin(day: int, c: dict) -> str:
@@ -141,15 +154,17 @@ def plan(cfg: dict, circles: list[dict], waitlist: list[dict], comments: dict[in
         if open_c:
             chosen = free[: cfg["size"] - len(open_c["members"])]
             if chosen:
-                open_c["members"] += [{"github": i["user"], "issue": i["number"], "joined": today.isoformat()} for i in chosen]
+                added = [{"github": i["user"], "issue": i["number"], "joined": today.isoformat(),
+                          "label": i.get("label", "")} for i in chosen]
+                open_c["members"] += added
                 new = [i["user"] for i in chosen]
                 acts.append({"type": "add_members", "id": open_c["id"], "members": chosen,
                              "url": f"https://github.com/{C.REPO}/issues/{open_c['tracking_issue']}",
-                             "body": msg_circle(open_c["id"], new, cfg)})
+                             "body": msg_circle(open_c["id"], new, cfg, open_c.get("chat"))})
                 napps = len(C.parse_comments(comments.get(open_c["tracking_issue"], []),
                                              {m["github"] for m in open_c["members"]})["apps"])
                 acts.append({"type": "comment", "issue": open_c["tracking_issue"],
-                             "body": msg_joined(open_c, new, napps, cfg)})
+                             "body": msg_joined(open_c, added, napps, cfg)})
         elif len(free) >= cfg["open_at"]:
             chosen = free[: cfg["size"]]
             cid = next_id(circles)
@@ -171,12 +186,26 @@ def plan(cfg: dict, circles: list[dict], waitlist: list[dict], comments: dict[in
         members = [m["github"] for m in c["members"]]
         cm = comments.get(c["tracking_issue"], [])
         parsed = C.parse_comments(cm, set(members))
+        known = set(c["apps"]) if "apps" in c else None  # None: first run for this circle, nothing to announce
         c["apps"] = parsed["apps"]
+        by_issue = {i["number"]: i for i in waitlist}
+        for m in c["members"]:  # members from before labels existed
+            if not m.get("label") and by_issue.get(m["issue"], {}).get("label"):
+                m["label"] = by_issue[m["issue"]]["label"]
         issue = c["tracking_issue"]
         c.setdefault("reminded", [])
         c.setdefault("hinted", [])
         c["progress"] = C.progress(parsed, members)
         c["start_apps"] = cfg["start_apps"]
+        if known is not None and c["status"] != "done":
+            for pkg in [p for p in parsed["apps"] if p not in known]:
+                acts.append({"type": "comment", "issue": issue, "body": msg_new_app(c, pkg, parsed, cfg)})
+        if c.get("chat") and "chat" not in c["reminded"]:
+            c["reminded"].append("chat")
+            acts.append({"type": "comment", "issue": issue,
+                         "body": f"💬 **Circle chat:** {c['chat']}\n\nAsk questions, help each other with Play Console, "
+                                 f"and nudge whoever the circle is waiting for. Members of this circle who signed up "
+                                 f"in Telegram are let in automatically."})
 
         # Hints for unreadable commands.
         for com in cm:
@@ -378,8 +407,8 @@ def execute(acts: list[dict], circles: list[dict], cfg: dict, today: date, dry: 
                      f"🎉 Your circle is ready: {url} — please do the 3 steps there today.")
             circles.append({"id": a["id"], "created": today.isoformat(), "status": "forming",
                             "group_url": cfg["group_url"], "tracking_issue": num, "start_date": None,
-                            "members": [{"github": i["user"], "issue": i["number"], "joined": today.isoformat()}
-                                        for i in a["members"]],
+                            "members": [{"github": i["user"], "issue": i["number"], "joined": today.isoformat(),
+                                         "label": i.get("label", "")} for i in a["members"]],
                             "reminded": [], "hinted": []})
             notify([i["user"] for i in a["members"] if C.is_tg(i["user"])], a["body"])
 

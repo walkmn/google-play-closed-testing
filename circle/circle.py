@@ -39,6 +39,25 @@ def is_tg(user: str) -> bool:
     return user.startswith("tg_")
 
 
+def app_label(body: str | None) -> str:
+    """The app name a member gave when signing up ("### Your app" in the join issue), short."""
+    m = re.search(r"###\s*Your app\s*\n+([^\n#][^\n]*)", body or "")
+    if not m:
+        return ""
+    name = re.split(r"\s+[—–-]\s+", m.group(1).strip(), maxsplit=1)[0].strip()
+    return name if len(name) <= 32 else name[:31] + "…"
+
+
+def member_name(member: dict) -> str:
+    """How a member is shown to others: by their app, never by account."""
+    return member.get("label") or mention(member["github"])
+
+
+def bar(n: int, total: int) -> str:
+    n = max(0, min(n, total))
+    return "▓" * n + "░" * (total - n)
+
+
 def mention(user: str) -> str:
     """GitHub @mention for GitHub users; Telegram members are named without @ (no stray pings)."""
     return user if is_tg(user) else f"@{user}"
@@ -150,6 +169,7 @@ def day_of(cohort: dict, today: date) -> int | None:
 def render_page(cohort: dict, parsed: dict, today: date) -> str:
     members = [m["github"] for m in cohort["members"]]
     table = engagement(parsed, members)
+    names = {m["github"]: member_name(m) for m in cohort["members"]}
     day = day_of(cohort, today)
     issue_url = f"https://github.com/{REPO}/issues/{cohort['tracking_issue']}"
     apps_rows = "".join(
@@ -181,11 +201,18 @@ def render_page(cohort: dict, parsed: dict, today: date) -> str:
             else:
                 n = table[m].get(p, 0)
                 cells += f"<td class='{'ok' if n >= MIN_FEEDBACK else 'low'}'>{n}</td>"
-        rows += f"<tr><th>{escape(mention(m))}</th>{cells}{inst(m)}</tr>"
+        rows += f"<tr><th>{escape(names.get(m, mention(m)))}</th>{cells}{inst(m)}</tr>"
     group = cohort.get("group_url") or "#"
     need = cohort.get("start_apps", TESTERS + 1)
     day_txt = (f"Day {day} of {DAYS}" if day else
                f"Open for new members · {len(parsed['apps'])} of {need} apps — the {DAYS} days start at {need}")
+    owners = {a["owner"]: a["name"] for a in parsed["apps"].values()}
+    members_card = "" if day else (
+        "<div class='card'><h2>Members</h2><p class='muted'>The circle waits for every member's app. "
+        "✅ app posted · ⏳ not yet.</p><table><tbody>"
+        + "".join(f"<tr><td>{'✅' if m in owners else '⏳'}</td><td>{escape(owners.get(m) or names[m])}</td>"
+                  f"<td class='muted'>{'app posted' if m in owners else 'waiting for the app'}</td></tr>" for m in members)
+        + "</tbody></table></div>")
     invite = "" if day else (
         f"<div class='card'><h2>Bring more developers</h2><p>{max(0, need - len(parsed['apps']))} more apps until the "
         f"{DAYS} days start. Know Android developers who need testers? Send them "
@@ -207,7 +234,7 @@ ol li{{margin:4px 0}}code{{background:var(--bg);padding:1px 4px;border-radius:4p
 </style></head><body><main class="wrap">
 <p class="muted"><a href="../">Closed Testing Tracker</a> · testing circle</p>
 <h1>Circle {escape(cohort['id'])}</h1>
-<p><b>{day_txt}</b> · {len(members)} members · {len(parsed['apps'])} apps · <a href="{escape(issue_url)}">circle issue</a></p>
+<p><b>{day_txt}</b> <span class="muted" aria-hidden="true">{bar(len(parsed['apps']), need) if not day else ''}</span><br> · {len(members)} members · {len(parsed['apps'])} apps · <a href="{escape(issue_url)}">circle issue</a></p>
 <div class="card"><h2>How it works</h2><ol>
 <li>Join the <a href="{escape(group)}">circle Google Group</a> with the Google account you use on your Android phone.</li>
 <li>In Play Console → your closed track → Testers, add the group's email.</li>
@@ -217,7 +244,7 @@ ol li{{margin:4px 0}}code{{background:var(--bg);padding:1px 4px;border-radius:4p
 <li>When you fix something: <code>fixed your.package.name: what you changed</code></li>
 <li>On check-in days, confirm every app is still on your phone: <code>installed: yes</code></li>
 </ol></div>
-{invite}<div class="card"><h2>Apps</h2><table><thead><tr><th>App</th><th>Owner</th><th>Links</th><th>Reports</th></tr></thead><tbody>{apps_rows}</tbody></table></div>
+{members_card}{invite}<div class="card"><h2>Apps</h2><table><thead><tr><th>App</th><th>Owner</th><th>Links</th><th>Reports</th></tr></thead><tbody>{apps_rows}</tbody></table></div>
 <div class="card"><h2>Feedback given</h2><p class="muted">Reports each member posted per app. Green = {MIN_FEEDBACK}+. Apps installed = the member's last answer to the check-in (<code>installed: yes</code>).</p>
 <table><thead><tr><th>Tester</th>{head}<th>Apps installed</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="muted">Your feedback file for the tracker: <code>circles/{escape(cohort['id'])}-feedback/&lt;package&gt;.json</code> in the repository — import it on the Test tracker tab. Updated {today.isoformat()}.</p>
@@ -242,7 +269,8 @@ def fetch_waitlist() -> list[dict]:
     data = json.loads(gh("issue", "list", "-R", REPO, "--label", "circle-waitlist", "--state", "open",
                          "--limit", "200", "--json", "number,title,author,createdAt,labels,body"))
     return [{"number": i["number"], "title": i["title"], "user": resolve_user(i["author"]["login"], i.get("body")),
-             "created_at": i["createdAt"], "labels": [l["name"] for l in i["labels"]]} for i in data]
+             "created_at": i["createdAt"], "labels": [l["name"] for l in i["labels"]],
+             "label": app_label(i.get("body"))} for i in data]
 
 
 def fetch_comments(issue: int) -> list[dict]:
