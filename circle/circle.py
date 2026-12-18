@@ -45,6 +45,7 @@ def mention(user: str) -> str:
 ROOT = Path(__file__).resolve().parent.parent
 CIRCLES = ROOT / "circles"
 SITE = "https://walkmn.github.io/google-play-closed-testing/"
+BOT = "https://t.me/ClosedTestingCircleBot"
 DAYS = 14
 MIN_FEEDBACK = 2  # per tester, per app
 TESTERS = 12  # Google's requirement: 12 testers opted in, so a circle starts at 13 apps
@@ -185,6 +186,10 @@ def render_page(cohort: dict, parsed: dict, today: date) -> str:
     need = cohort.get("start_apps", TESTERS + 1)
     day_txt = (f"Day {day} of {DAYS}" if day else
                f"Open for new members · {len(parsed['apps'])} of {need} apps — the {DAYS} days start at {need}")
+    invite = "" if day else (
+        f"<div class='card'><h2>Bring more developers</h2><p>{max(0, need - len(parsed['apps']))} more apps until the "
+        f"{DAYS} days start. Know Android developers who need testers? Send them "
+        f"<a href='{BOT}'>{BOT.removeprefix('https://')}</a> or <a href='{SITE}circle.html'>this page</a>.</p></div>")
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -212,7 +217,7 @@ ol li{{margin:4px 0}}code{{background:var(--bg);padding:1px 4px;border-radius:4p
 <li>When you fix something: <code>fixed your.package.name: what you changed</code></li>
 <li>On check-in days, confirm every app is still on your phone: <code>installed: yes</code></li>
 </ol></div>
-<div class="card"><h2>Apps</h2><table><thead><tr><th>App</th><th>Owner</th><th>Links</th><th>Reports</th></tr></thead><tbody>{apps_rows}</tbody></table></div>
+{invite}<div class="card"><h2>Apps</h2><table><thead><tr><th>App</th><th>Owner</th><th>Links</th><th>Reports</th></tr></thead><tbody>{apps_rows}</tbody></table></div>
 <div class="card"><h2>Feedback given</h2><p class="muted">Reports each member posted per app. Green = {MIN_FEEDBACK}+. Apps installed = the member's last answer to the check-in (<code>installed: yes</code>).</p>
 <table><thead><tr><th>Tester</th>{head}<th>Apps installed</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="muted">Your feedback file for the tracker: <code>circles/{escape(cohort['id'])}-feedback/&lt;package&gt;.json</code> in the repository — import it on the Test tracker tab. Updated {today.isoformat()}.</p>

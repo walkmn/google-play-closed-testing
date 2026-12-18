@@ -96,35 +96,53 @@ class LifecycleTests(unittest.TestCase):
         auto.plan(CFG, [c], [], {50: APPS[:3]}, date(2026, 12, 2))
         self.assertEqual(c["status"], "forming")
 
-    def test_reminds_missing_apps_once_then_frees_the_place(self):
+    def test_reminds_missing_apps_once_and_keeps_the_place_while_nobody_waits(self):
         c = circle_state()
         acts = auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 3))
         self.assertIn("@cat @dan", acts[0]["body"])
         self.assertEqual(auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 4)), [])
-        acts = auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 6))  # 5 days after joining
-        self.assertEqual([a["user"] for a in acts if a["type"] == "drop_member"], ["cat", "dan"])
-        self.assertEqual([m["github"] for m in c["members"]], ["ann", "bob"])
-        self.assertEqual(c["status"], "forming")
+        acts = auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 20))  # long past app_days
+        self.assertNotIn("drop_member", types(acts))
+        self.assertEqual(len(c["members"]), 4)
 
-    def test_drop_message_says_whether_someone_waits(self):
-        c = circle_state()
-        acts = auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 6))
-        self.assertIn("your place was freed", next(a for a in acts if a["type"] == "drop_member")["body"])
-        c = circle_state()
-        c["members"] = c["members"][:3]  # one free seat; eve waits for the next one
-        acts = auto.plan({**CFG, "size": 3}, [c], [wl(9, "eve")], {50: APPS[:2]}, date(2026, 12, 6))
+    def test_frees_only_as_many_places_as_people_wait_oldest_first(self):
+        c = circle_state()  # full: size 4
+        for m, d in zip(c["members"], ["2026-12-01", "2026-12-01", "2026-12-02", "2026-12-01"]):
+            m["joined"] = d
+        acts = auto.plan(CFG, [c], [wl(9, "eve")], {50: APPS[:2]}, date(2026, 12, 8))
+        self.assertEqual([a["user"] for a in acts if a["type"] == "drop_member"], ["dan"])
         self.assertIn("went to someone who is waiting", next(a for a in acts if a["type"] == "drop_member")["body"])
+        self.assertEqual([m["github"] for m in c["members"]], ["ann", "bob", "cat"])
+        self.assertEqual(c["status"], "forming")
 
     def test_closes_a_circle_that_ends_up_empty(self):
         c = circle_state()
-        acts = auto.plan(CFG, [c], [], {50: []}, date(2026, 12, 6))
+        people = [wl(9 + i, u) for i, u in enumerate(["eve", "fay", "gus", "hal"])]
+        acts = auto.plan({**CFG, "open_at": 5}, [c], people, {50: []}, date(2026, 12, 6))  # too few for a new circle
         self.assertEqual(c["members"], [])
         self.assertEqual(c["status"], "done")
         self.assertEqual(types(acts)[-2:], ["comment", "close"])
         self.assertEqual(acts[-1]["issue"], 50)
-        # The next sign-up waits for open_at again instead of joining the dead circle alone.
-        acts = auto.plan(CFG, [c], [wl(9, "eve")], {}, date(2026, 12, 7))
-        self.assertEqual(types(acts), ["comment", "label"])
+
+    def test_invites_others_every_4_days_until_the_start(self):
+        c = circle_state()
+        c["members"] = c["members"][:2]
+        acts = auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 5))
+        share = [a for a in acts if "to go" in a.get("body", "")]
+        self.assertEqual(len(share), 1)
+        self.assertIn("t.me/ClosedTestingCircleBot", share[0]["body"])
+        self.assertIn("2 more apps", share[0]["body"])
+        self.assertEqual(auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 6)), [])
+        self.assertTrue(any("to go" in a.get("body", "") for a in auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 9))))
+
+    def test_joined_message_asks_to_post_and_invite(self):
+        c = circle_state()
+        c["members"] = c["members"][:2]
+        acts = auto.plan(CFG, [c], [wl(9, "eve")], {50: []}, date(2026, 12, 2))
+        body = next(a["body"] for a in acts if a["type"] == "comment" and "New in the circle" in a["body"])
+        self.assertIn("4 more apps to go", body)
+        self.assertIn("Post yours first", body)
+        self.assertIn("1 seat left", body)
 
     def test_feedback_reminder_on_day_5_only_once(self):
         c = circle_state("running", "2026-12-01")

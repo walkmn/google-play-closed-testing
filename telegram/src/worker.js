@@ -257,7 +257,10 @@ export async function handleMessage(env, msg) {
     if (r.error) return out(c.guided && c.cmd === "app" ? `That doesn't look like a package name. ${ASK.app}` : r.error);
     await gh(env, `/issues/${info.circle.tracking_issue}/comments`, { method: "POST",
       body: JSON.stringify({ body: `${r.line}\n\n<!-- tg:${user.tg} -->` }) });
-    return out(`✓ Posted to circle ${info.id}. Live page: ${env.SITE}circles/${info.id}.html`);
+    const invite = c.cmd === "app" && info.circle.status === "forming" && env.BOT_USERNAME
+      ? `\n\nThe 14 days start once ${info.circle.start_apps || 13} apps are in. Know developers who need testers? Send them t.me/${env.BOT_USERNAME}`
+      : "";
+    return out(`✓ Posted to circle ${info.id}. Live page: ${env.SITE}circles/${info.id}.html${invite}`);
   }
 
   return out(HELP);
