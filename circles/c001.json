@@ -59,31 +59,50 @@
     "share:1",
     "apps:tg_33f93af67c"
   ],
-  "hinted": [],
-  "apps": {},
+  "hinted": [
+    7881696332
+  ],
+  "apps": {
+    "com.localmind.myapp": {
+      "owner": "tg_cb375d213d",
+      "name": "com.localmind.myapp"
+    }
+  },
   "progress": {
     "tg_666be2161a": {
-      "short": [],
+      "short": [
+        "com.localmind.myapp"
+      ],
       "installed": null
     },
     "tg_0dfefdac25": {
-      "short": [],
+      "short": [
+        "com.localmind.myapp"
+      ],
       "installed": null
     },
     "tg_3bd066794d": {
-      "short": [],
+      "short": [
+        "com.localmind.myapp"
+      ],
       "installed": null
     },
     "tg_3d9c3b56d7": {
-      "short": [],
+      "short": [
+        "com.localmind.myapp"
+      ],
       "installed": null
     },
     "tg_9678cb9dd2": {
-      "short": [],
+      "short": [
+        "com.localmind.myapp"
+      ],
       "installed": null
     },
     "tg_33f93af67c": {
-      "short": [],
+      "short": [
+        "com.localmind.myapp"
+      ],
       "installed": null
     },
     "tg_cb375d213d": {
