@@ -47,6 +47,12 @@
       "issue": 12,
       "joined": "2026-12-20",
       "label": "LocalMind"
+    },
+    {
+      "github": "tg_22bd7654aa",
+      "issue": 13,
+      "joined": "2026-12-22",
+      "label": "Headache track"
     }
   ],
   "reminded": [
@@ -107,6 +113,12 @@
     },
     "tg_cb375d213d": {
       "short": [],
+      "installed": null
+    },
+    "tg_22bd7654aa": {
+      "short": [
+        "com.localmind.myapp"
+      ],
       "installed": null
     }
   },
