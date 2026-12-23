@@ -59,6 +59,12 @@
       "issue": 14,
       "joined": "2026-12-23",
       "label": "EV Tracker"
+    },
+    {
+      "github": "tg_72faae5e19",
+      "issue": 15,
+      "joined": "2026-12-23",
+      "label": "Catálogo Pro"
     }
   ],
   "reminded": [
@@ -158,6 +164,14 @@
       "short": [
         "com.headachetrack.mobile",
         "com.localmind.myapp"
+      ],
+      "installed": null
+    },
+    "tg_72faae5e19": {
+      "short": [
+        "com.headachetrack.mobile",
+        "com.localmind.myapp",
+        "eu.evtracker.twa"
       ],
       "installed": null
     }

@@ -6,14 +6,14 @@
   "start_apps": 13,
   "open": {
     "id": "c001",
-    "members": 9,
+    "members": 10,
     "apps": 3
   },
   "circles": [
     {
       "id": "c001",
       "status": "forming",
-      "members": 9,
+      "members": 10,
       "apps": 3,
       "day": null
     }
