@@ -74,7 +74,8 @@
   ],
   "hinted": [
     7881696332,
-    7969589255
+    7969589255,
+    7984735108
   ],
   "apps": {
     "com.localmind.myapp": {
@@ -84,60 +85,72 @@
     "com.headachetrack.mobile": {
       "owner": "tg_22bd7654aa",
       "name": "Headache Track"
+    },
+    "eu.evtracker.twa": {
+      "owner": "cdody",
+      "name": "EV Tracker"
     }
   },
   "progress": {
     "tg_666be2161a": {
       "short": [
         "com.headachetrack.mobile",
-        "com.localmind.myapp"
+        "com.localmind.myapp",
+        "eu.evtracker.twa"
       ],
       "installed": null
     },
     "tg_0dfefdac25": {
       "short": [
         "com.headachetrack.mobile",
-        "com.localmind.myapp"
+        "com.localmind.myapp",
+        "eu.evtracker.twa"
       ],
       "installed": null
     },
     "tg_3bd066794d": {
       "short": [
         "com.headachetrack.mobile",
-        "com.localmind.myapp"
+        "com.localmind.myapp",
+        "eu.evtracker.twa"
       ],
       "installed": null
     },
     "tg_3d9c3b56d7": {
       "short": [
         "com.headachetrack.mobile",
-        "com.localmind.myapp"
+        "com.localmind.myapp",
+        "eu.evtracker.twa"
       ],
       "installed": null
     },
     "tg_9678cb9dd2": {
       "short": [
         "com.headachetrack.mobile",
-        "com.localmind.myapp"
+        "com.localmind.myapp",
+        "eu.evtracker.twa"
       ],
       "installed": null
     },
     "tg_33f93af67c": {
       "short": [
         "com.headachetrack.mobile",
-        "com.localmind.myapp"
+        "com.localmind.myapp",
+        "eu.evtracker.twa"
       ],
       "installed": null
     },
     "tg_cb375d213d": {
       "short": [
-        "com.headachetrack.mobile"
+        "com.headachetrack.mobile",
+        "eu.evtracker.twa"
       ],
       "installed": null
     },
     "tg_22bd7654aa": {
       "short": [
-        "com.localmind.myapp"
+        "com.localmind.myapp",
+        "eu.evtracker.twa"
       ],
       "installed": null
     },
