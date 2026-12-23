@@ -81,7 +81,8 @@
   "hinted": [
     7881696332,
     7969589255,
-    7984735108
+    7984735108,
+    8006830679
   ],
   "apps": {
     "com.localmind.myapp": {
@@ -95,11 +96,16 @@
     "eu.evtracker.twa": {
       "owner": "cdody",
       "name": "EV Tracker"
+    },
+    "br.com.imperio.catalogopro": {
+      "owner": "tg_72faae5e19",
+      "name": "Catálogo Pro"
     }
   },
   "progress": {
     "tg_666be2161a": {
       "short": [
+        "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "com.localmind.myapp",
         "eu.evtracker.twa"
@@ -108,6 +114,7 @@
     },
     "tg_0dfefdac25": {
       "short": [
+        "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "com.localmind.myapp",
         "eu.evtracker.twa"
@@ -116,6 +123,7 @@
     },
     "tg_3bd066794d": {
       "short": [
+        "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "com.localmind.myapp",
         "eu.evtracker.twa"
@@ -124,6 +132,7 @@
     },
     "tg_3d9c3b56d7": {
       "short": [
+        "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "com.localmind.myapp",
         "eu.evtracker.twa"
@@ -132,6 +141,7 @@
     },
     "tg_9678cb9dd2": {
       "short": [
+        "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "com.localmind.myapp",
         "eu.evtracker.twa"
@@ -140,6 +150,7 @@
     },
     "tg_33f93af67c": {
       "short": [
+        "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "com.localmind.myapp",
         "eu.evtracker.twa"
@@ -148,6 +159,7 @@
     },
     "tg_cb375d213d": {
       "short": [
+        "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "eu.evtracker.twa"
       ],
@@ -155,6 +167,7 @@
     },
     "tg_22bd7654aa": {
       "short": [
+        "br.com.imperio.catalogopro",
         "com.localmind.myapp",
         "eu.evtracker.twa"
       ],
@@ -162,6 +175,7 @@
     },
     "cdody": {
       "short": [
+        "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "com.localmind.myapp"
       ],

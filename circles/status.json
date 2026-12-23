@@ -7,14 +7,14 @@
   "open": {
     "id": "c001",
     "members": 10,
-    "apps": 3
+    "apps": 4
   },
   "circles": [
     {
       "id": "c001",
       "status": "forming",
       "members": 10,
-      "apps": 3,
+      "apps": 4,
       "day": null
     }
   ]
