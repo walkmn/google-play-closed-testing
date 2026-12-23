@@ -53,6 +53,12 @@
       "issue": 13,
       "joined": "2026-12-22",
       "label": "Headache track"
+    },
+    {
+      "github": "cdody",
+      "issue": 14,
+      "joined": "2026-12-23",
+      "label": "EV Tracker"
     }
   ],
   "reminded": [
@@ -63,7 +69,8 @@
     "apps:tg_9678cb9dd2",
     "chat",
     "share:1",
-    "apps:tg_33f93af67c"
+    "apps:tg_33f93af67c",
+    "share:2"
   ],
   "hinted": [
     7881696332,
@@ -130,6 +137,13 @@
     },
     "tg_22bd7654aa": {
       "short": [
+        "com.localmind.myapp"
+      ],
+      "installed": null
+    },
+    "cdody": {
+      "short": [
+        "com.headachetrack.mobile",
         "com.localmind.myapp"
       ],
       "installed": null
