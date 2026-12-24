@@ -65,6 +65,12 @@
       "issue": 15,
       "joined": "2026-12-23",
       "label": "Catálogo Pro"
+    },
+    {
+      "github": "tg_c398babaee",
+      "issue": 16,
+      "joined": "2026-12-24",
+      "label": "Wordwise"
     }
   ],
   "reminded": [
@@ -183,6 +189,15 @@
     },
     "tg_72faae5e19": {
       "short": [
+        "com.headachetrack.mobile",
+        "com.localmind.myapp",
+        "eu.evtracker.twa"
+      ],
+      "installed": null
+    },
+    "tg_c398babaee": {
+      "short": [
+        "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "com.localmind.myapp",
         "eu.evtracker.twa"
