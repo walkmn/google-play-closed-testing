@@ -96,7 +96,8 @@
     7881696332,
     7969589255,
     7984735108,
-    8006830679
+    8006830679,
+    8140183222
   ],
   "apps": {
     "com.localmind.myapp": {
@@ -114,11 +115,16 @@
     "br.com.imperio.catalogopro": {
       "owner": "tg_72faae5e19",
       "name": "Catálogo Pro"
+    },
+    "app.nightloop": {
+      "owner": "tg_db36ccd564",
+      "name": "NightLoop: Brown Noise & Sleep"
     }
   },
   "progress": {
     "tg_666be2161a": {
       "short": [
+        "app.nightloop",
         "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "com.localmind.myapp",
@@ -128,6 +134,7 @@
     },
     "tg_0dfefdac25": {
       "short": [
+        "app.nightloop",
         "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "com.localmind.myapp",
@@ -137,6 +144,7 @@
     },
     "tg_3bd066794d": {
       "short": [
+        "app.nightloop",
         "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "com.localmind.myapp",
@@ -146,6 +154,7 @@
     },
     "tg_3d9c3b56d7": {
       "short": [
+        "app.nightloop",
         "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "com.localmind.myapp",
@@ -155,6 +164,7 @@
     },
     "tg_9678cb9dd2": {
       "short": [
+        "app.nightloop",
         "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "com.localmind.myapp",
@@ -164,6 +174,7 @@
     },
     "tg_33f93af67c": {
       "short": [
+        "app.nightloop",
         "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "com.localmind.myapp",
@@ -173,6 +184,7 @@
     },
     "tg_cb375d213d": {
       "short": [
+        "app.nightloop",
         "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "eu.evtracker.twa"
@@ -181,6 +193,7 @@
     },
     "tg_22bd7654aa": {
       "short": [
+        "app.nightloop",
         "br.com.imperio.catalogopro",
         "com.localmind.myapp",
         "eu.evtracker.twa"
@@ -189,6 +202,7 @@
     },
     "cdody": {
       "short": [
+        "app.nightloop",
         "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "com.localmind.myapp"
@@ -197,6 +211,7 @@
     },
     "tg_72faae5e19": {
       "short": [
+        "app.nightloop",
         "com.headachetrack.mobile",
         "com.localmind.myapp",
         "eu.evtracker.twa"
@@ -205,6 +220,7 @@
     },
     "tg_c398babaee": {
       "short": [
+        "app.nightloop",
         "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
         "com.localmind.myapp",
