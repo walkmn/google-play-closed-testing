@@ -283,9 +283,9 @@ test("splitApp finds the package in whatever people paste", () => {
   is("Habit Hero", null, "Habit Hero");
 });
 
-const groupPost = (text, from = 7) => worker.fetch(new Request("https://w/telegram", {
+const groupPost = (text, from = 7, title = "") => worker.fetch(new Request("https://w/telegram", {
   method: "POST", headers: { "X-Telegram-Bot-Api-Secret-Token": "W" },
-  body: JSON.stringify({ message: { chat: { id: -100, type: "supergroup" }, from: { id: from }, text } }) }), env);
+  body: JSON.stringify({ message: { chat: { id: -100, type: "supergroup", title }, from: { id: from }, text } }) }), env);
 const tap = (data) => worker.fetch(new Request("https://w/telegram", { method: "POST", headers: { "X-Telegram-Bot-Api-Secret-Token": "W" },
   body: JSON.stringify({ callback_query: { id: "q", data, message: { message_id: 1, chat: { id: 7 } } } }) }), env);
 
@@ -304,6 +304,10 @@ test("group chat: silent on conversation, answers only its own commands", async 
   assert.doesNotMatch(sent().text, /\(you\)|Nudge/);
   assert.equal(sent().reply_markup, undefined);
   await groupPost("/status");
+  assert.match(sent().text, /private chat: t\.me\/MyBot/);
+  await groupPost("/circle", 99, "12 Testers · Circle c001");  // not a member: the title names the circle
+  assert.match(sent().text, /Circle c001 · waiting to start/);
+  await groupPost("/circle", 99, "Just a group");
   assert.match(sent().text, /private chat: t\.me\/MyBot/);
 });
 

@@ -273,7 +273,10 @@ export async function handleGroupMessage(env, msg) {
   const cmd = parseCommand(msg.text)?.cmd;
   if (!COMMANDS.some((c) => c.command === cmd)) return;
   if (cmd === "circle") {
-    const info = await circleOf(env, msg.from ? await getUser(env, msg.from.id) : null);
+    // The group's title names its circle ("12 Testers · Circle c001"), so the board works for anyone in it.
+    const id = /\bc\d{3,}\b/i.exec(msg.chat.title || "")?.[0].toLowerCase();
+    const circle = id && await repoJson(env, `circles/${id}.json`).catch(() => null);
+    const info = circle ? { id, circle } : await circleOf(env, msg.from ? await getUser(env, msg.from.id) : null);
     if (info?.id) return say(env, chat, circleBoard("", info.id, info.circle, env.SITE, env.BOT_USERNAME, "", false));
   }
   return say(env, chat, `That works in our private chat: t.me/${env.BOT_USERNAME}`);
