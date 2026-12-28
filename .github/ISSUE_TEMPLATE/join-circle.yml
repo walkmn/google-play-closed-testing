@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Fill in one line and press Create.** A bot replies with your place in line and notifies you here when your circle starts. [How it works](https://walkmn.github.io/google-play-closed-testing/circle.html)
+        **Fill in two lines and press Create.** A bot replies with your place in line and notifies you here when your circle starts. [How it works](https://walkmn.github.io/google-play-closed-testing/circle.html)
 
         This issue is public — don't post your email here.
   - type: input
@@ -15,6 +15,14 @@ body:
       label: Your app
       description: Name and a few words about it.
       placeholder: "Habit Hero — habit tracker with streaks"
+    validations:
+      required: true
+  - type: input
+    id: package
+    attributes:
+      label: Package name
+      description: In Play Console it's under your app's name. The app needs a closed testing track.
+      placeholder: "com.example.habits"
     validations:
       required: true
   - type: checkboxes

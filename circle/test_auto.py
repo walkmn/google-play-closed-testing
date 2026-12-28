@@ -112,13 +112,13 @@ class LifecycleTests(unittest.TestCase):
         acts = auto.plan(CFG, [c], [wl(9, "eve")], {50: APPS[:2]}, date(2026, 12, 8))
         self.assertEqual([a["user"] for a in acts if a["type"] == "drop_member"], ["dan"])
         self.assertIn("went to someone who is waiting", next(a for a in acts if a["type"] == "drop_member")["body"])
-        self.assertEqual([m["github"] for m in c["members"]], ["ann", "bob", "cat"])
+        self.assertEqual([m["github"] for m in c["members"]], ["ann", "bob", "cat", "eve"])  # in the same run
         self.assertEqual(c["status"], "forming")
 
     def test_closes_a_circle_that_ends_up_empty(self):
         c = circle_state()
-        people = [wl(9 + i, u) for i, u in enumerate(["eve", "fay", "gus", "hal"])]
-        acts = auto.plan({**CFG, "open_at": 5}, [c], people, {50: []}, date(2026, 12, 6))  # too few for a new circle
+        c["last_call"] = {u: "2026-12-06" for u in ["ann", "bob", "cat", "dan"]}
+        acts = auto.plan({**CFG, "last_call": True}, [c], [], {50: []}, date(2026, 12, 8))
         self.assertEqual(c["members"], [])
         self.assertEqual(c["status"], "done")
         self.assertEqual(types(acts)[-2:], ["comment", "close"])
@@ -243,6 +243,63 @@ class CheckinTests(unittest.TestCase):
         page = auto.C.render_page(c, auto.C.parse_comments(cm, {"ann", "bob", "cat", "dan"}), date(2026, 12, 6))
         self.assertIn("✓ day 3", page)
         self.assertIn("✗ removed · day 4", page)
+
+
+class SignupPackageTests(unittest.TestCase):
+    def test_package_read_from_the_form(self):
+        body = "### Your app\r\n\r\nHabit Hero\r\n\r\n### Package name\r\n\r\ncom.a.b\r\n\r\n### Fair play"
+        self.assertEqual(auto.C.app_package(body), "com.a.b")
+        self.assertEqual(auto.C.app_package("### Package name\n\nnot a package\n"), "")
+        self.assertEqual(auto.C.app_package("### Your app\n\ncom.a.b"), "")
+
+    def test_app_counts_from_the_signup_and_is_announced_once(self):
+        c = circle_state()
+        c["members"], c["apps"] = c["members"][:2], {}
+        eve = {**wl(9, "eve"), "label": "Eve App", "package": "com.eve.e"}
+        acts = auto.plan(CFG, [c], [eve], {50: []}, date(2026, 12, 2))
+        news = [a["body"] for a in acts if "com.eve.e" in a.get("body", "")]
+        self.assertEqual(len(news), 1)
+        self.assertIn("1 of 4 apps posted", news[0])
+        self.assertIn("apps/testing/com.eve.e", news[0])
+        self.assertEqual(c["apps"], {"com.eve.e": {"owner": "eve", "name": "Eve App"}})
+        self.assertFalse(any("com.eve.e" in a.get("body", "") for a in auto.plan(CFG, [c], [], {50: []}, date(2026, 12, 2))))
+
+    def test_comment_replaces_the_signup_package(self):
+        c = circle_state()
+        c["members"][0]["package"] = "com.wrong.x"
+        self.assertEqual(list(auto.C.parse_circle(c, APPS[:1])["apps"]), ["com.ann.a"])
+
+
+class InactiveTests(unittest.TestCase):
+    ON = {**CFG, "last_call": True, "last_call_days": 2}
+
+    def test_off_by_default_nobody_is_asked_or_dropped(self):
+        c = circle_state()
+        acts = auto.plan(CFG, [c], [], {50: APPS[:2]}, date(2026, 12, 20))
+        self.assertFalse(any(a.get("buttons") == "lastcall" for a in acts))
+        self.assertNotIn("drop_member", types(acts))
+
+    def test_asks_once_then_frees_the_place_after_two_days(self):
+        c = circle_state()
+        ask = [a for a in auto.plan(self.ON, [c], [], {50: APPS[:2]}, date(2026, 12, 10)) if a.get("buttons") == "lastcall"]
+        self.assertEqual(len(ask), 1)
+        self.assertIn("@cat @dan", ask[0]["body"])
+        self.assertNotIn("@ann", ask[0]["body"])
+        acts = auto.plan(self.ON, [c], [], {50: APPS[:2]}, date(2026, 12, 11))
+        self.assertFalse(any(a.get("buttons") == "lastcall" or a["type"] == "drop_member" for a in acts))
+        acts = auto.plan(self.ON, [c], [], {50: APPS[:3]}, date(2026, 12, 12))  # cat answered with an app
+        self.assertEqual([a["user"] for a in acts if a["type"] == "drop_member"], ["dan"])
+        self.assertEqual(c["last_call"], {})
+
+    def test_leave_frees_the_place_once_and_never_an_app_owner(self):
+        c = circle_state()
+        cm = APPS[:3] + [com(8, "ann", "leave"), com(9, "dan", "leave\n\n<!-- x -->")]
+        acts = auto.plan(CFG, [c], [], {50: cm}, date(2026, 12, 2))
+        self.assertEqual([a["user"] for a in acts if a["type"] == "drop_member"], ["dan"])
+        self.assertIn("you left circle c001", acts[0]["body"])
+        auto.plan(CFG, [c], [wl(12, "dan")], {50: cm}, date(2026, 12, 3))  # back again: the old line is history
+        self.assertIn("dan", [m["github"] for m in c["members"]])
+        self.assertNotIn("drop_member", types(auto.plan(CFG, [c], [], {50: cm}, date(2026, 12, 3))))
 
 
 class TransparencyTests(unittest.TestCase):

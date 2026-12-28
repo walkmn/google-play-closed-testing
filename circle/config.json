@@ -10,6 +10,8 @@
     "open_at": 4,
     "start_apps": 13,
     "app_days": 5,
+    "last_call": false,
+    "last_call_days": 2,
     "checkin_days": [
         3,
         7,

@@ -48,6 +48,12 @@ def app_label(body: str | None) -> str:
     return name if len(name) <= 32 else name[:31] + "…"
 
 
+def app_package(body: str | None) -> str:
+    """The package name from the sign-up form ("### Package name"), or "" when missing or unreadable."""
+    m = re.search(rf"^###\s*Package name[ \t]*\n\s*({PKG})[ \t]*$", (body or "").replace("\r", ""), re.M)
+    return m.group(1) if m else ""
+
+
 def member_name(member: dict) -> str:
     """How a member is shown to others: by their app, never by account."""
     return member.get("label") or mention(member["github"])
@@ -72,6 +78,7 @@ TESTERS = 12  # Google's requirement: 12 testers opted in, so a circle starts at
 PKG = r"[a-zA-Z][\w]*(?:\.[a-zA-Z_][\w]*)+"
 RE_APP = re.compile(rf"^\s*app:\s*({PKG})\s*(.*)$", re.I)
 RE_FB = re.compile(rf"^\s*(feedback|fixed)\s+({PKG})\s*:\s*(.+)$", re.I)
+RE_LEAVE = re.compile(r"^\s*leave\s*$", re.I | re.M)
 RE_INST = re.compile(r"^\s*installed\s*:\s*(yes|no)\b", re.I)
 
 
@@ -107,6 +114,15 @@ def parse_comments(comments: list[dict], members: set[str]) -> dict:
     feedback = [f for f in feedback if f["package"] in apps and apps[f["package"]]["owner"] != f["user"]]
     fixes = [f for f in fixes if f["package"] in apps and apps[f["package"]]["owner"] == f["user"]]
     return {"apps": apps, "feedback": feedback, "fixes": fixes, "checkins": checkins}
+
+
+def parse_circle(cohort: dict, comments: list[dict]) -> dict:
+    """parse_comments, plus the apps members named when signing up. An `app:` comment replaces that one."""
+    commented = {c["user"] for c in comments if any(RE_APP.match(ln) for ln in c["body"].splitlines())}
+    signups = [{"user": m["github"], "created_at": m.get("joined") or cohort["created"],
+                "body": f"app: {m['package']} {m.get('label', '')}"}
+               for m in cohort["members"] if m.get("package") and m["github"] not in commented]
+    return parse_comments(signups + comments, {m["github"] for m in cohort["members"]})
 
 
 def last_checkins(parsed: dict) -> dict[str, dict]:
@@ -238,7 +254,7 @@ ol li{{margin:4px 0}}code{{background:var(--bg);padding:1px 4px;border-radius:4p
 <div class="card"><h2>How it works</h2><ol>
 <li>Join the <a href="{escape(group)}">circle Google Group</a> with the Google account you use on your Android phone.</li>
 <li>In Play Console → your closed track → Testers, add the group's email.</li>
-<li>Post in the <a href="{escape(issue_url)}">circle issue</a>: <code>app: your.package.name App Name</code></li>
+<li>Check that your app is in the list below. Missing or wrong? Post in the <a href="{escape(issue_url)}">circle issue</a>: <code>app: your.package.name App Name</code></li>
 <li>Opt in to every app below and install it. Stay in the group for all {DAYS} days.</li>
 <li>Use each app several times and post at least {MIN_FEEDBACK} reports per app: <code>feedback the.package.name: what you found</code></li>
 <li>When you fix something: <code>fixed your.package.name: what you changed</code></li>
@@ -270,7 +286,7 @@ def fetch_waitlist() -> list[dict]:
                          "--limit", "200", "--json", "number,title,author,createdAt,labels,body"))
     return [{"number": i["number"], "title": i["title"], "user": resolve_user(i["author"]["login"], i.get("body")),
              "created_at": i["createdAt"], "labels": [l["name"] for l in i["labels"]],
-             "label": app_label(i.get("body"))} for i in data]
+             "label": app_label(i.get("body")), "package": app_package(i.get("body"))} for i in data]
 
 
 def fetch_comments(issue: int) -> list[dict]:
@@ -327,8 +343,7 @@ def cmd_new(a) -> None:
 
 def cmd_sync(a) -> None:
     cohort = load(a.id)
-    members = [m["github"] for m in cohort["members"]]
-    parsed = parse_comments(fetch_comments(cohort["tracking_issue"]), set(members))
+    parsed = parse_circle(cohort, fetch_comments(cohort["tracking_issue"]))
     if a.start:
         cohort["start_date"] = a.start
     cohort["apps"] = parsed["apps"]
@@ -345,7 +360,7 @@ def cmd_sync(a) -> None:
 def cmd_status(a) -> None:
     cohort = load(a.id)
     members = [m["github"] for m in cohort["members"]]
-    parsed = parse_comments(fetch_comments(cohort["tracking_issue"]), set(members))
+    parsed = parse_circle(cohort, fetch_comments(cohort["tracking_issue"]))
     missing_app = [m for m in members if m not in {x["owner"] for x in parsed["apps"].values()}]
     lag = laggards(engagement(parsed, members))
     day = day_of(cohort, date.today())

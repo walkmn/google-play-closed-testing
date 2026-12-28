@@ -1,7 +1,7 @@
 // Run: node --test telegram/test/worker.test.mjs
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import worker, { B, circleBoard, circleLine, circleStatus, nudgeTargets, parseCommand, plain } from "../src/worker.js";
+import worker, { B, circleBoard, circleLine, circleStatus, nudgeTargets, parseCommand, plain, splitApp } from "../src/worker.js";
 
 let calls, issues, files, kv, env;
 
@@ -64,8 +64,8 @@ test("/start explains, /join creates a marked waitlist issue once", async () => 
   await tgPost("/start");
   assert.match(replies()[0], /Free testers/);
   await tgPost("/join");
-  assert.match(replies()[1], /What's your app called/);
-  await tgPost("/join Habit Hero <b>x</b>");
+  assert.match(replies()[1], /package name and name/);
+  await tgPost("/join com.a.b Habit Hero <b>x</b>");
   const created = calls.find((c) => c.url.endsWith("/issues") && c.method === "POST").body;
   assert.deepEqual(created.labels, ["circle-waitlist"]);
   const user = JSON.parse(kv.m.get("chat:7"));
@@ -79,9 +79,12 @@ test("/start explains, /join creates a marked waitlist issue once", async () => 
 });
 
 test("circle commands post a marked comment to the tracking issue", async () => {
-  await tgPost("/join Habit Hero");
+  await tgPost("/join com.a.b Habit Hero");
   const user = JSON.parse(kv.m.get("chat:7"));
   await tgPost("/app com.a.b Habit Hero");
+  assert.match(replies().at(-1), /Saved: Habit Hero \(com\.a\.b\)/);
+  assert.match(issues[user.issue].body, /### Package name\n\ncom\.a\.b\n/);
+  await tgPost("/feedback com.x.y: crash");
   assert.match(replies().at(-1), /not in a circle yet/);
   issues[user.issue].labels = [{ name: "circle-waitlist" }, { name: "cohort-c001" }];
   files["circles/c001.json"] = { id: "c001", status: "running", tracking_issue: 50 };
@@ -96,14 +99,14 @@ test("circle commands post a marked comment to the tracking issue", async () => 
 });
 
 test("/leave closes the waitlist issue", async () => {
-  await tgPost("/join Habit Hero");
+  await tgPost("/join com.a.b Habit Hero");
   const { issue } = JSON.parse(kv.m.get("chat:7"));
   await tgPost("/leave");
   assert.equal(issues[issue].state, "closed");
 });
 
 test("/notify forwards plain text to the member and needs the secret", async () => {
-  await tgPost("/join Habit Hero");
+  await tgPost("/join com.a.b Habit Hero");
   const { tg } = JSON.parse(kv.m.get("chat:7"));
   const send = (auth, to) => worker.fetch(new Request("https://w/notify", { method: "POST",
     headers: { Authorization: auth }, body: JSON.stringify({ to, text: "# Testing circle c001\n**Do this now**" }) }), env);
@@ -142,7 +145,7 @@ test("circleStatus: day count, days left, short apps, check-in state", () => {
 });
 
 test("check-in: notify adds buttons, a tap records installed: yes and removes them", async () => {
-  await tgPost("/join Habit Hero");
+  await tgPost("/join com.a.b Habit Hero");
   const user = JSON.parse(kv.m.get("chat:7"));
   issues[user.issue].labels = [{ name: "cohort-c001" }];
   files["circles/c001.json"] = runningCircle(user.tg);
@@ -180,8 +183,11 @@ test("keyboard: join button before signing up, circle buttons after", async () =
   await tgPost("/start");
   assert.deepEqual(sent().reply_markup.keyboard.flat().map((b) => b.text), [B.join, B.how]);
   await tgPost(B.join);
-  assert.match(sent().text, /What's your app called/);
+  assert.match(sent().text, /package name and name/);
   await tgPost("Habit Hero — habit tracker");
+  assert.match(sent().text, /I also need the package name/);
+  assert.ok(!calls.some((c) => c.url.endsWith("/issues") && c.method === "POST"));  // no sign-up without a package
+  await tgPost("com.example.habits");
   assert.match(sent().text, /You're on the waitlist/);
   const created = calls.find((c) => c.url.endsWith("/issues") && c.method === "POST").body;
   assert.match(created.body, /Habit Hero — habit tracker/);
@@ -191,7 +197,7 @@ test("keyboard: join button before signing up, circle buttons after", async () =
 });
 
 test("guided feedback: pick an app with a button, then one message", async () => {
-  await tgPost("/join Habit Hero");
+  await tgPost("/join com.a.b Habit Hero");
   const user = JSON.parse(kv.m.get("chat:7"));
   issues[user.issue].labels = [{ name: "cohort-c001" }];
   files["circles/c001.json"] = runningCircle(user.tg);
@@ -233,7 +239,7 @@ test("circleBoard: members by app, progress bar, what the circle waits for", () 
 });
 
 test("nudge: board button messages the members we wait for, once a day", async () => {
-  await tgPost("/join Habit Hero");
+  await tgPost("/join com.a.b Habit Hero");
   const me = JSON.parse(kv.m.get("chat:7"));
   issues[me.issue].labels = [{ name: "cohort-c001" }];
   files["circles/c001.json"] = formingCircle(me.tg);
@@ -254,7 +260,7 @@ test("nudge: board button messages the members we wait for, once a day", async (
 });
 
 test("circle chat: members are let in, strangers are turned away", async () => {
-  await tgPost("/join Habit Hero");
+  await tgPost("/join com.a.b Habit Hero");
   const me = JSON.parse(kv.m.get("chat:7"));
   issues[me.issue].labels = [{ name: "cohort-c001" }];
   files["circles/c001.json"] = formingCircle(me.tg);
@@ -265,4 +271,71 @@ test("circle chat: members are let in, strangers are turned away", async () => {
   await ask(8);
   assert.ok(calls.some((c) => c.url.endsWith("declineChatJoinRequest") && c.body.user_id === 8));
   assert.match(sent().text, /This chat is for members of a testing circle/);
+});
+
+test("splitApp finds the package in whatever people paste", () => {
+  const is = (text, pkg, name) => assert.deepEqual(splitApp(text), { pkg, name });
+  is("com.example.habits Habit Hero — tracker", "com.example.habits", "Habit Hero — tracker");
+  is("Wordwise - vocabulary app (propriety.wordwise)", "propriety.wordwise", "Wordwise - vocabulary app");
+  is("NightLoop https://play.google.com/apps/testing/app.nightloop", "app.nightloop", "NightLoop");
+  is("https://play.google.com/store/apps/details?id=com.a.b&hl=en", "com.a.b", "");
+  is("No ads.No account https://groups.google.com/g/x me.too@gmail.com", null, "No ads.No account me.too@gmail.com");
+  is("Habit Hero", null, "Habit Hero");
+});
+
+const groupPost = (text, from = 7) => worker.fetch(new Request("https://w/telegram", {
+  method: "POST", headers: { "X-Telegram-Bot-Api-Secret-Token": "W" },
+  body: JSON.stringify({ message: { chat: { id: -100, type: "supergroup" }, from: { id: from }, text } }) }), env);
+const tap = (data) => worker.fetch(new Request("https://w/telegram", { method: "POST", headers: { "X-Telegram-Bot-Api-Secret-Token": "W" },
+  body: JSON.stringify({ callback_query: { id: "q", data, message: { message_id: 1, chat: { id: 7 } } } }) }), env);
+
+test("group chat: silent on conversation, answers only its own commands", async () => {
+  env.BOT_USERNAME = "MyBot";
+  await tgPost("/join com.a.b Habit Hero");
+  const me = JSON.parse(kv.m.get("chat:7"));
+  issues[me.issue].labels = [{ name: "cohort-c001" }];
+  files["circles/c001.json"] = formingCircle(me.tg);
+  const before = replies().length;
+  for (const t of ["hello", "why someone not send their apps to the circle?", B.join, "/circle@OtherBot", "/unknown"]) await groupPost(t);
+  assert.equal(replies().length, before);
+  await groupPost("/circle@MyBot");
+  assert.equal(sent().chat_id, -100);
+  assert.match(sent().text, /Circle c001 · waiting to start/);
+  assert.doesNotMatch(sent().text, /\(you\)|Nudge/);
+  assert.equal(sent().reply_markup, undefined);
+  await groupPost("/status");
+  assert.match(sent().text, /private chat: t\.me\/MyBot/);
+});
+
+test("last call: buttons add the app or free the place; a drop brings the join button back", async () => {
+  await tgPost("/join com.a.b Habit Hero");
+  const me = JSON.parse(kv.m.get("chat:7"));
+  issues[me.issue].labels = [{ name: "cohort-c001" }];
+  files["circles/c001.json"] = formingCircle(me.tg);
+  const notify = (body) => worker.fetch(new Request("https://w/notify", { method: "POST", headers: { Authorization: "Bearer N" },
+    body: JSON.stringify({ to: me.tg, ...body }) }), env);
+  await notify({ buttons: "lastcall", text: `Still in?\n\nReply with \`app: your.package.name App Name\` to keep your place, or \`leave\` to free it. Bye.\n\n${me.tg}` });
+  assert.equal(sent().text, "Still in?\n\nTap a button below. Bye.");
+  assert.deepEqual(sent().reply_markup.inline_keyboard[0].map((b) => b.callback_data), ["lc:add", "lc:leave"]);
+  await tap("lc:add");
+  assert.match(sent().text, /Send your package name/);
+  await tgPost("com.me.app Mine");
+  assert.match(comments50().at(-1), /^app: com\.me\.app Mine/);
+  await tap("lc:leave");
+  assert.equal(comments50().at(-1), `leave\n\n<!-- tg:${me.tg} -->`);
+  await notify({ buttons: "dropped", issue: 999, text: "old" });  // an older sign-up must not undo a new one
+  assert.equal(JSON.parse(kv.m.get("chat:7")).issue, me.issue);
+  await notify({ buttons: "dropped", issue: me.issue, text: "Your place is free" });
+  assert.equal(JSON.parse(kv.m.get("chat:7")).issue, null);
+  assert.ok(sent().reply_markup.keyboard.flat().some((b) => b.text === B.join));
+});
+
+test("a member whose app is in cannot leave the circle", async () => {
+  await tgPost("/join com.a.b Habit Hero");
+  const me = JSON.parse(kv.m.get("chat:7"));
+  issues[me.issue].labels = [{ name: "cohort-c001" }];
+  files["circles/c001.json"] = { ...formingCircle(me.tg), apps: { "com.a.b": { owner: me.tg, name: "Habit Hero" } } };
+  await tap("lc:leave");
+  assert.match(sent().text, /others count on you/);
+  assert.equal(comments50().length, 0);
 });
