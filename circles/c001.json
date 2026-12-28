@@ -239,5 +239,13 @@
     }
   },
   "start_apps": 13,
-  "chat": "https://t.me/+YVYHLJn9_IkyZDcy"
+  "chat": "https://t.me/+YVYHLJn9_IkyZDcy",
+  "last_call": {
+    "tg_666be2161a": "2026-12-28",
+    "tg_0dfefdac25": "2026-12-28",
+    "tg_3bd066794d": "2026-12-28",
+    "tg_3d9c3b56d7": "2026-12-28",
+    "tg_9678cb9dd2": "2026-12-28",
+    "tg_33f93af67c": "2026-12-28"
+  }
 }
