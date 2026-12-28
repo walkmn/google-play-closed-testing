@@ -1,19 +1,19 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "waiting": 0,
   "size": 15,
   "open_at": 4,
   "start_apps": 13,
   "open": {
     "id": "c001",
-    "members": 11,
+    "members": 12,
     "apps": 4
   },
   "circles": [
     {
       "id": "c001",
       "status": "forming",
-      "members": 11,
+      "members": 12,
       "apps": 4,
       "day": null
     }

@@ -71,6 +71,12 @@
       "issue": 16,
       "joined": "2026-12-24",
       "label": "Wordwise"
+    },
+    {
+      "github": "tg_db36ccd564",
+      "issue": 17,
+      "joined": "2026-12-28",
+      "label": "Need Android testers for NightL…"
     }
   ],
   "reminded": [
@@ -198,6 +204,15 @@
       "installed": null
     },
     "tg_c398babaee": {
+      "short": [
+        "br.com.imperio.catalogopro",
+        "com.headachetrack.mobile",
+        "com.localmind.myapp",
+        "eu.evtracker.twa"
+      ],
+      "installed": null
+    },
+    "tg_db36ccd564": {
       "short": [
         "br.com.imperio.catalogopro",
         "com.headachetrack.mobile",
