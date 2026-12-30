@@ -7,42 +7,6 @@
   "start_date": null,
   "members": [
     {
-      "github": "tg_666be2161a",
-      "issue": 5,
-      "joined": "2026-12-15",
-      "label": "Agro Map"
-    },
-    {
-      "github": "tg_0dfefdac25",
-      "issue": 6,
-      "joined": "2026-12-15",
-      "label": "Leqaa pet finder"
-    },
-    {
-      "github": "tg_3bd066794d",
-      "issue": 7,
-      "joined": "2026-12-15",
-      "label": "iFlickMath"
-    },
-    {
-      "github": "tg_3d9c3b56d7",
-      "issue": 8,
-      "joined": "2026-12-15",
-      "label": "Habit Hero"
-    },
-    {
-      "github": "tg_9678cb9dd2",
-      "issue": 10,
-      "joined": "2026-12-16",
-      "label": "NUR PRO"
-    },
-    {
-      "github": "tg_33f93af67c",
-      "issue": 11,
-      "joined": "2026-12-18",
-      "label": "Hi"
-    },
-    {
       "github": "tg_cb375d213d",
       "issue": 12,
       "joined": "2026-12-20",
@@ -80,14 +44,8 @@
     }
   ],
   "reminded": [
-    "apps:tg_666be2161a",
-    "apps:tg_0dfefdac25",
-    "apps:tg_3bd066794d",
-    "apps:tg_3d9c3b56d7",
-    "apps:tg_9678cb9dd2",
     "chat",
     "share:1",
-    "apps:tg_33f93af67c",
     "share:2",
     "apps:tg_c398babaee",
     "share:3"
@@ -122,66 +80,6 @@
     }
   },
   "progress": {
-    "tg_666be2161a": {
-      "short": [
-        "app.nightloop",
-        "br.com.imperio.catalogopro",
-        "com.headachetrack.mobile",
-        "com.localmind.myapp",
-        "eu.evtracker.twa"
-      ],
-      "installed": null
-    },
-    "tg_0dfefdac25": {
-      "short": [
-        "app.nightloop",
-        "br.com.imperio.catalogopro",
-        "com.headachetrack.mobile",
-        "com.localmind.myapp",
-        "eu.evtracker.twa"
-      ],
-      "installed": null
-    },
-    "tg_3bd066794d": {
-      "short": [
-        "app.nightloop",
-        "br.com.imperio.catalogopro",
-        "com.headachetrack.mobile",
-        "com.localmind.myapp",
-        "eu.evtracker.twa"
-      ],
-      "installed": null
-    },
-    "tg_3d9c3b56d7": {
-      "short": [
-        "app.nightloop",
-        "br.com.imperio.catalogopro",
-        "com.headachetrack.mobile",
-        "com.localmind.myapp",
-        "eu.evtracker.twa"
-      ],
-      "installed": null
-    },
-    "tg_9678cb9dd2": {
-      "short": [
-        "app.nightloop",
-        "br.com.imperio.catalogopro",
-        "com.headachetrack.mobile",
-        "com.localmind.myapp",
-        "eu.evtracker.twa"
-      ],
-      "installed": null
-    },
-    "tg_33f93af67c": {
-      "short": [
-        "app.nightloop",
-        "br.com.imperio.catalogopro",
-        "com.headachetrack.mobile",
-        "com.localmind.myapp",
-        "eu.evtracker.twa"
-      ],
-      "installed": null
-    },
     "tg_cb375d213d": {
       "short": [
         "app.nightloop",
@@ -241,12 +139,6 @@
   "start_apps": 13,
   "chat": "https://t.me/+YVYHLJn9_IkyZDcy",
   "last_call": {
-    "tg_666be2161a": "2026-12-28",
-    "tg_0dfefdac25": "2026-12-28",
-    "tg_3bd066794d": "2026-12-28",
-    "tg_3d9c3b56d7": "2026-12-28",
-    "tg_9678cb9dd2": "2026-12-28",
-    "tg_33f93af67c": "2026-12-28",
     "tg_c398babaee": "2026-12-29"
   }
 }
