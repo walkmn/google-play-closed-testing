@@ -31,12 +31,6 @@
       "label": "Catálogo Pro"
     },
     {
-      "github": "tg_c398babaee",
-      "issue": 16,
-      "joined": "2026-12-24",
-      "label": "Wordwise"
-    },
-    {
       "github": "tg_db36ccd564",
       "issue": 17,
       "joined": "2026-12-28",
@@ -47,8 +41,8 @@
     "chat",
     "share:1",
     "share:2",
-    "apps:tg_c398babaee",
-    "share:3"
+    "share:3",
+    "share:4"
   ],
   "hinted": [
     7881696332,
@@ -116,16 +110,6 @@
       ],
       "installed": null
     },
-    "tg_c398babaee": {
-      "short": [
-        "app.nightloop",
-        "br.com.imperio.catalogopro",
-        "com.headachetrack.mobile",
-        "com.localmind.myapp",
-        "eu.evtracker.twa"
-      ],
-      "installed": null
-    },
     "tg_db36ccd564": {
       "short": [
         "br.com.imperio.catalogopro",
@@ -138,7 +122,5 @@
   },
   "start_apps": 13,
   "chat": "https://t.me/+YVYHLJn9_IkyZDcy",
-  "last_call": {
-    "tg_c398babaee": "2026-12-29"
-  }
+  "last_call": {}
 }
